@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Set up your gym — GymLedger</title>
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-variable.woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=3735aff1a0">
+  <meta name="theme-color" content="#080b0a">
+  <meta name="color-scheme" content="dark">
+  <script>
+    (async function() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.user && data.user.onboardingComplete) {
+            window.location.replace('/app');
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-bg-canvas text-text-body font-sans min-h-screen">
+  <div id="app" class="min-h-screen w-full flex items-center justify-center bg-bg-canvas"></div>
+  <script src="/onboarding-gym.js?v=3735aff1a0"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      if (typeof window.mountGymSetup === "function") {
+        window.mountGymSetup("app", "/logo.png");
+      }
+    });
+  </script>
+</body>
+</html>

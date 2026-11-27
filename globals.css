@@ -1,0 +1,9 @@
+:root {
+  --accent: #8dfa04; --accent-light: #a8fc0d; --accent-deep: #05c803; --on-accent: #080b0a;
+  --bg: #080b0a; --surface: #101613; --surface-2: #16201a; --input-bg: #0a0f0c;
+  --border: #1f2924; --border-strong: #26302a; --border-btn: #2c3731;
+  --text: #eef2ee; --text-body: #e6ebe8; --text-muted: #9aa4a0; --text-dim: #7d8a82;
+  --danger: #fb7185; --amber: #fbbf24; --radius: 18px;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'DM Mono', 'JetBrains Mono', monospace;
+}

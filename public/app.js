@@ -14810,6 +14810,23 @@ function render() {
       return;
     }
 
+    if (state.page === "onboarding-gym") {
+      app.innerHTML = '<div id="gym-setup-root" class="min-h-screen w-full flex items-center justify-center bg-bg-canvas font-sans"></div>';
+      if (typeof window.mountGymSetup === "function") {
+        window.mountGymSetup("gym-setup-root", "/logo.png");
+      } else {
+        const s = document.createElement("script");
+        s.src = "/onboarding-gym.js";
+        s.onload = () => {
+          if (typeof window.mountGymSetup === "function") {
+            window.mountGymSetup("gym-setup-root", "/logo.png");
+          }
+        };
+        document.body.appendChild(s);
+      }
+      return;
+    }
+
     if (state.page === "404") {
       app.innerHTML = renderErrorPage({ code: "404" });
       initErrorPageActions();
@@ -16838,6 +16855,7 @@ async function checkAuth() {
   const isSetupPassword = currentPath === "setup-password";
   const isGyms = currentPath === "gyms" || currentPath === "registered-gyms";
   const isPublicPricing = currentPath === "pricing" || currentPath === "pricing.html";
+  const isOnboardingGym = currentPath === "onboarding/gym" || currentPath === "onboarding/gym.html";
   const is404 = currentPath === "404";
 
   try {
@@ -16856,7 +16874,13 @@ async function checkAuth() {
           ? paramPage
           : (savedActivePage && titles[savedActivePage] ? savedActivePage : null)));
 
-    if (is404) {
+    if (isOnboardingGym) {
+      if (state.user && state.user.onboardingComplete !== false && state.user.onboardingComplete !== 0) {
+        window.location.replace("/app");
+        return;
+      }
+      state.page = "onboarding-gym";
+    } else if (is404) {
       state.page = "404";
     } else if (isSetupPassword) {
       state.page = "setup-password";

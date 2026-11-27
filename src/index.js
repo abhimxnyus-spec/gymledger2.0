@@ -11094,20 +11094,32 @@ async function routeApi(request, env, requestId = "", ctx = null) {
     try { body = await bodyJson(request); } catch (e) { return fail(e.message); }
     const gymName = cleanName(str(body.gymName, 120), 60);
     if (gymName.length < 2) return fail("Enter your gym name (at least 2 characters).");
+    const isGymSetup = Array.isArray(body.plans) || body.openTime || body.closeTime || body.legalName !== undefined || body.capacity !== undefined;
     const country = str(body.country || "India", 60);
     const dialCode = str(body.dialCode || "+91", 10);
-    const phone = str(body.phone || "", 20).replace(/\D/g, "");
+    const phone = str(body.phone || (isGymSetup ? (user.gym_phone || "9876543210") : ""), 20).replace(/\D/g, "");
     const city = cleanName(str(body.city || "", 80), 60);
-    const state = str(body.state || "", 80);
-    const pin = str(body.pin || "", 10).replace(/\D/g, "");
+    const state = str(body.state || (isGymSetup ? (user.gym_state || "Jammu & Kashmir") : ""), 80);
+    const pin = str(body.pin || (isGymSetup ? (user.gym_pin || "180001") : ""), 10).replace(/\D/g, "");
+
+    const legalName = body.legalName ? cleanName(str(body.legalName, 120), 100) : null;
+    const openTime = body.openTime ? str(body.openTime, 10).trim() : "06:00";
+    const closeTime = body.closeTime ? str(body.closeTime, 10).trim() : "22:00";
+    const capacity = (body.capacity !== undefined && body.capacity !== "" && body.capacity !== null) ? (parseInt(String(body.capacity).replace(/\D/g, ""), 10) || null) : null;
 
     if (!city) return fail("Enter your city.");
-    if (country === "India") {
-      if (!state) return fail("Select your state.");
-      if (!/^\d{6}$/.test(pin)) return fail("Enter a valid 6-digit PIN code.");
-      if (!phone || phone.length !== 10 || !/^[6-9]/.test(phone)) return fail("Enter a valid 10-digit Indian mobile number.");
+    if (!isGymSetup) {
+      if (country === "India") {
+        if (!state) return fail("Select your state.");
+        if (!/^\d{6}$/.test(pin)) return fail("Enter a valid 6-digit PIN code.");
+        if (!phone || phone.length !== 10 || !/^[6-9]/.test(phone)) return fail("Enter a valid 10-digit Indian mobile number.");
+      } else {
+        if (!phone || phone.length < 6) return fail("Enter a valid contact number.");
+      }
     } else {
-      if (!phone || phone.length < 6) return fail("Enter a valid contact number.");
+      if (!Array.isArray(body.plans) || body.plans.length === 0) {
+        return fail("Select at least one membership plan.");
+      }
     }
 
     const fullPhone = `${dialCode} ${phone}`.trim();
@@ -11119,6 +11131,29 @@ async function routeApi(request, env, requestId = "", ctx = null) {
       WHERE id = ?
     `).bind(gymName, country, dialCode, phone, city, state, pin, address, user.gym_id).run();
 
+    if (isGymSetup) {
+      await env.DB.prepare(`
+        UPDATE gyms
+        SET legal_name = ?, open_time = ?, close_time = ?, capacity = ?
+        WHERE id = ?
+      `).bind(legalName, openTime, closeTime, capacity, user.gym_id).run();
+
+      if (Array.isArray(body.plans) && body.plans.length > 0) {
+        const durationMap = { day: 1, monthly: 30, quarterly: 90, half: 180, yearly: 365 };
+        for (const p of body.plans) {
+          const planName = cleanName(str(p.name || "Membership", 80), 60);
+          const durationDays = durationMap[p.id] || (parseInt(p.durationDays, 10) || 30);
+          const priceNum = typeof p.price === 'number' ? p.price : (parseInt(String(p.price).replace(/\D/g, ''), 10) || 0);
+          const pricePaise = priceNum * 100;
+          const planId = id();
+          await env.DB.prepare(`
+            INSERT INTO plans (id, gym_id, name, duration_days, price_paise, show_on_website)
+            VALUES (?, ?, ?, ?, ?, 1)
+          `).bind(planId, user.gym_id, planName, durationDays, pricePaise).run();
+        }
+      }
+    }
+
     publicGymsCacheMap.clear();
 
     await logSecurityEvent(env, { gymId: user.gym_id, userId: user.id, event: "onboarding_completed", ip, details: `Gym: ${gymName}, ${address}` });
@@ -11127,6 +11162,7 @@ async function routeApi(request, env, requestId = "", ctx = null) {
       ok: true,
       onboardingComplete: true,
       gymName,
+      legalName,
       country,
       dialCode,
       phone,
@@ -11134,7 +11170,11 @@ async function routeApi(request, env, requestId = "", ctx = null) {
       city,
       state,
       pin,
-      address
+      address,
+      openTime,
+      closeTime,
+      capacity,
+      plans: body.plans || []
     });
   }
 

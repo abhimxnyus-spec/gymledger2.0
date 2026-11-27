@@ -22,7 +22,7 @@ html, body, button, a, input, select, textarea, [role="button"], .btn, .card, [d
 :root {
   color-scheme: dark !important;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: 'DM Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-family: var(--font-sans);
   --font-family-mono: var(--font-mono);
 
@@ -8535,7 +8535,7 @@ html[lang="hi"] {
   --header-h: 72px;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: 'DM Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-family: var(--font-sans);
   --font-family-mono: var(--font-mono);
 
@@ -11986,3 +11986,84 @@ svg.gl-404-code {
 
 
 
+
+
+/* ==========================================================================
+   GymLedger Theme Tokens & Utility Classes (First-Time Gym Setup)
+   ========================================================================== */
+
+/* Colors */
+.bg-bg-canvas { background-color: #080b0a !important; }
+.bg-bg-surface { background-color: #101613 !important; }
+.bg-bg-surface-raised { background-color: #16201a !important; }
+.bg-bg-input { background-color: #0a0f0c !important; }
+.bg-brand { background-color: #8dfa04 !important; }
+.bg-brand-light { background-color: #a8fc0d !important; }
+.bg-brand-deep { background-color: #05c803 !important; }
+.bg-brand-dark { background-color: #080b0a !important; }
+.bg-brand\/5 { background-color: rgba(141, 250, 4, 0.05) !important; }
+.bg-brand\/10 { background-color: rgba(141, 250, 4, 0.1) !important; }
+.bg-border-subtle { background-color: #1f2924 !important; }
+.bg-border-btn { background-color: #2c3731 !important; }
+
+.hover\:bg-brand-light:hover { background-color: #a8fc0d !important; }
+.active\:bg-brand-deep:active { background-color: #05c803 !important; }
+
+.text-brand { color: #8dfa04 !important; }
+.text-brand-light { color: #a8fc0d !important; }
+.text-brand-deep { color: #05c803 !important; }
+.text-brand-dark { color: #080b0a !important; }
+.text-text-heading { color: #eef2ee !important; }
+.text-text-body { color: #e6ebe8 !important; }
+.text-text-muted { color: #9aa4a0 !important; }
+.text-text-dim { color: #7d8a82 !important; }
+.hover\:text-text-heading:hover { color: #eef2ee !important; }
+
+.placeholder\:text-text-dim::placeholder { color: #7d8a82 !important; }
+
+.border-border-subtle { border-color: #1f2924 !important; }
+.border-border-strong { border-color: #26302a !important; }
+.border-border-btn { border-color: #2c3731 !important; }
+.border-brand { border-color: #8dfa04 !important; }
+.border-brand\/60 { border-color: rgba(141, 250, 4, 0.6) !important; }
+.border-\[1\.5px\] { border-width: 1.5px !important; }
+
+.focus\:border-brand:focus { border-color: #8dfa04 !important; }
+.focus\:ring-brand\/20:focus { box-shadow: 0 0 0 2px rgba(141, 250, 4, 0.2) !important; }
+.focus-visible\:ring-brand\/40:focus-visible { box-shadow: 0 0 0 2px rgba(141, 250, 4, 0.4) !important; }
+
+/* Border Radius */
+.rounded-card { border-radius: 18px !important; }
+.rounded-panel { border-radius: 24px !important; }
+.rounded-\[28px\] { border-radius: 28px !important; }
+.rounded-\[32px\] { border-radius: 32px !important; }
+
+/* Typography */
+.font-sans { font-family: 'Inter', system-ui, -apple-system, sans-serif !important; }
+.font-mono { font-family: 'DM Mono', 'JetBrains Mono', monospace !important; }
+
+/* Shadow */
+.shadow-\[0_0_28px_-8px_rgba\(141\,250\,4\,0\.55\)\] {
+  box-shadow: 0 0 28px -8px rgba(141, 250, 4, 0.55) !important;
+}
+
+/* Flex & Layout utilities for GymSetupScreen */
+.min-h-full { min-height: 100% !important; }
+.flex-\[1\.2\] { flex: 1.2 1 0% !important; }
+.max-w-44 { max-width: 11rem !important; }
+.max-w-64 { max-width: 16rem !important; }
+.max-w-72 { max-width: 18rem !important; }
+
+@media (min-width: 768px) {
+  .md\:h-\[600px\] { height: 600px !important; }
+  .md\:max-w-5xl { max-width: 64rem !important; }
+  .md\:flex-row { flex-direction: row !important; }
+  .md\:rounded-r-none { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+  .md\:rounded-l-none { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+  .md\:border-r-0 { border-right-width: 0 !important; }
+  .md\:border-l-0 { border-left-width: 0 !important; }
+  .md\:px-16 { padding-left: 4rem !important; padding-right: 4rem !important; }
+  .md\:justify-start { justify-content: flex-start !important; }
+  .md\:flex { display: flex !important; }
+  .md\:gap-4 { gap: 1rem !important; }
+}

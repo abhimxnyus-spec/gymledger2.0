@@ -18,6 +18,7 @@ node_modules/
 backups/
 unreleased-work/
 previews/
+scratch_screenshots/
 
 # Secrets & Certificates
 *.pem

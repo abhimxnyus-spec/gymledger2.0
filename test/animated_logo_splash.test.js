@@ -40,14 +40,14 @@ describe("GymLedger — Animated Logo Splash & Header Slot Test Suite", () => {
     assert.match(headContent, /sessionStorage\.getItem\('gl_splash_seen'\)/, "Inline script must check gl_splash_seen in sessionStorage");
     assert.match(headContent, /document\.documentElement\.classList\.add\('gl-splash-on'\)/, "Inline script must add gl-splash-on class");
     assert.match(headContent, /setTimeout\([\s\S]*?7000\)/, "Inline script must contain 7000ms failsafe");
-    assert.match(headContent, /<link\s+rel="stylesheet"\s+href="\/gl-logo\.css">/, "Must link gl-logo.css in <head>");
+    assert.match(headContent, /<link\s+rel="stylesheet"\s+href="\/gl-logo\.css(?:\?v=[^"]*)?">/, "Must link gl-logo.css in <head>");
     assert.match(headContent, /<link\s+rel="preload"\s+as="image"\s+href="\/assets\/gl-logo\/c\.webp">/, "Must preload c.webp");
     assert.match(headContent, /<link\s+rel="preload"\s+as="image"\s+href="\/assets\/gl-logo\/w\.webp">/, "Must preload w.webp");
   });
 
   it("4. Verifies index.html loads gl-splash.js before </body> and keeps DOM content intact", () => {
     const html = fs.readFileSync(path.join(rootDir, "public", "index.html"), "utf-8");
-    assert.match(html, /<script\s+src="\/gl-splash\.js"\s+defer><\/script>\s*<\/body>/, "gl-splash.js must load before </body>");
+    assert.match(html, /<script\s+src="\/gl-splash\.js(?:\?v=[^"]*)?"\s+defer><\/script>\s*<\/body>/, "gl-splash.js must load before </body>");
     assert.ok(html.includes('<div id="app">'), "Real DOM container #app must be present under the splash");
     assert.ok(html.includes('<noscript>'), "Crawler fallback <noscript> must be present");
   });

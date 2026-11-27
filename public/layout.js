@@ -184,9 +184,10 @@ function renderSharedFooter(options = {}) {
 
             <div class="site-footer-newsletter">
               <h3 class="site-footer-newsletter-title">Stay in the loop.</h3>
-              <form class="site-footer-form" id="footer-newsletter-form" onsubmit="event.preventDefault(); var btn=this.querySelector('.site-footer-btn'), inp=this.querySelector('.site-footer-input'), msg=document.getElementById('footer-newsletter-msg'); if(inp && inp.value && inp.checkValidity()){ btn.textContent='Subscribed ✓'; btn.style.background='var(--accent-deep, #15803d)'; inp.disabled=true; if(msg){ msg.style.display='block'; } setTimeout(function(){ btn.textContent='Subscribe'; btn.style.background=''; inp.disabled=false; inp.value=''; if(msg) msg.style.display='none'; }, 4000); }">
+              <form class="site-footer-form" id="footer-newsletter-form" novalidate>
                 <input
                   type="email"
+                  name="email"
                   class="site-footer-input"
                   placeholder="Enter your email"
                   required
@@ -196,7 +197,7 @@ function renderSharedFooter(options = {}) {
                   Subscribe
                 </button>
               </form>
-              <div id="footer-newsletter-msg" class="site-footer-msg" style="display:none;color:#4ade80;font-size:12px;margin-top:6px;">✓ You're on the list! We'll keep you posted.</div>
+              <div id="footer-newsletter-msg" class="site-footer-msg" style="display:none;font-size:12px;margin-top:6px;" role="status"></div>
               <p class="site-footer-subtext">
                 By subscribing you agree to our <a href="/terms" data-page="terms">Terms &amp; Conditions</a> and <a href="/privacy" data-page="privacy">Privacy Policy</a>. You can unsubscribe at any time.
               </p>
@@ -322,14 +323,143 @@ function wireSharedLayoutInteractions() {
     document.querySelectorAll(".site-nav-more-wrap").forEach(w => w.classList.remove("open"));
     document.querySelectorAll(".site-nav-more-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
   });
+
+  // Footer Newsletter subscription form handler
+  const newsletterForm = document.getElementById("footer-newsletter-form");
+  if (newsletterForm && !newsletterForm.__bound) {
+    newsletterForm.__bound = true;
+    newsletterForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = newsletterForm.querySelector(".site-footer-input");
+      const btn = newsletterForm.querySelector(".site-footer-btn");
+      const msg = document.getElementById("footer-newsletter-msg");
+      const email = input ? input.value.trim() : "";
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || !emailRegex.test(email)) {
+        if (msg) {
+          msg.textContent = "Please enter a valid email address.";
+          msg.style.color = "#fb7185";
+          msg.style.display = "block";
+        }
+        if (input) input.focus();
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Subscribing...";
+      }
+      if (input) input.disabled = true;
+      if (msg) msg.style.display = "none";
+
+      try {
+        const res = await fetch("/api/newsletter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          if (btn) {
+            btn.textContent = "Subscribed ✓";
+            btn.style.background = "var(--accent-deep, #15803d)";
+          }
+          if (msg) {
+            msg.textContent = "✓ You're on the list! We'll keep you posted.";
+            msg.style.color = "#4ade80";
+            msg.style.display = "block";
+          }
+          if (input) {
+            input.value = "";
+          }
+          setTimeout(() => {
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = "Subscribe";
+              btn.style.background = "";
+            }
+            if (input) input.disabled = false;
+            if (msg) msg.style.display = "none";
+          }, 4500);
+        } else {
+          throw new Error(data.error || "Subscription failed. Please try again.");
+        }
+      } catch (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Subscribe";
+          btn.style.background = "";
+        }
+        if (input) input.disabled = false;
+        if (msg) {
+          msg.textContent = err.message || "Failed to subscribe. Please try again.";
+          msg.style.color = "#fb7185";
+          msg.style.display = "block";
+        }
+      }
+    });
+  }
+}
+
+function initServiceWorkerGuard() {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator) || !window.location.protocol.startsWith("http")) {
+    return;
+  }
+  const path = window.location.pathname.toLowerCase();
+  if (path.startsWith("/kiosk") || path.startsWith("/checkin") || path.startsWith("/tv")) {
+    return;
+  }
+
+  // Guard: Must only reload if a previous controller already existed (never on first install)
+  const hadPreviousController = !!navigator.serviceWorker.controller;
+  let refreshing = false;
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    if (!hadPreviousController) return;
+
+    // Guard: Never reload on kiosk, checkin, or tv pages
+    const currentPath = window.location.pathname.toLowerCase();
+    if (currentPath.startsWith("/kiosk") || currentPath.startsWith("/checkin") || currentPath.startsWith("/tv")) {
+      return;
+    }
+
+    // Guard: Never reload while a form, input, or check-in is in progress
+    const activeEl = document.activeElement;
+    const isInputActive = activeEl && ["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName);
+    const hasDirtyInput = Array.from(document.querySelectorAll("input:not([type='hidden']), textarea")).some(el => {
+      return el.value && el.value.trim().length > 0 && !el.readOnly && !el.disabled;
+    });
+    const isSubmitting = !!document.querySelector("form.submitting, form[data-submitting='true'], .checkin-in-progress, [data-in-progress='true']");
+    const isCheckinInProgress = window.__checkinInProgress === true || window.__glFormDirty === true;
+
+    if (isInputActive || hasDirtyInput || isSubmitting || isCheckinInProgress) {
+      console.log("[SW] Update detected but reload deferred because form/input is in progress.");
+      return;
+    }
+
+    refreshing = true;
+    window.location.reload();
+  });
+
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").then(reg => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
+  });
 }
 
 // Auto-wire on load
 if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') {
-    document.addEventListener("DOMContentLoaded", wireSharedLayoutInteractions);
+    document.addEventListener("DOMContentLoaded", () => {
+      wireSharedLayoutInteractions();
+      initServiceWorkerGuard();
+    });
   } else {
     wireSharedLayoutInteractions();
+    initServiceWorkerGuard();
   }
 }
 

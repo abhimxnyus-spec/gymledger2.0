@@ -5101,6 +5101,32 @@ async function ensureMemberSearchIndexes(env) {
   }
 }
 
+// -------------------------------------------------------------
+// Defensive Schema Self-Healing for Newsletter Subscribers
+// -------------------------------------------------------------
+let _newsletterTableEnsured = false;
+async function ensureNewsletterTable(env) {
+  if (_newsletterTableEnsured || !env.DB || typeof env.DB.prepare !== "function") return;
+  try {
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+        id TEXT PRIMARY KEY,
+        email TEXT UNIQUE NOT NULL,
+        ip_hash TEXT,
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+        updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+      )
+    `).run().catch(() => {});
+    await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_newsletter_subscribers_email ON newsletter_subscribers(email)").run().catch(() => {});
+    _newsletterTableEnsured = true;
+  } catch (err) {
+    console.error("[ensureNewsletterTable] Error:", err?.message || err);
+  }
+}
+function _resetNewsletterCache() {
+  _newsletterTableEnsured = false;
+}
+
 function slugifyGymName(text) {
   return String(text || "")
     .toLowerCase()
@@ -7183,6 +7209,43 @@ async function routeApi(request, env, requestId = "", ctx = null) {
       message: "Account request submitted successfully. The website administrator will review your details and contact you shortly.",
       requestId: reqId,
       emailDelivered: emailResult.delivered
+    });
+  }
+
+  // 1e. Public Endpoint: Newsletter Subscription
+  if (path === "/api/newsletter" && method === "POST") {
+    let b = {};
+    try { b = await bodyJson(request); } catch { return fail("Invalid JSON payload", 400); }
+    const rawEmail = (b.email || b.email_address || "");
+    const email = str(rawEmail, 254).trim().toLowerCase();
+
+    const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+    if (!email || !EMAIL_REGEX.test(email)) {
+      return fail("Please enter a valid email address.", 400);
+    }
+
+    // Rate Limiting: Max 5 newsletter subscriptions per IP per 10 minutes
+    if (!isTestTraffic && !checkRateLimit(`newsletter_ip:${ip}`, 5, 600)) {
+      return fail("Too many requests from your IP. Please try again later.", 429);
+    }
+
+    await ensureNewsletterTable(env);
+
+    const subId = id();
+    const ipHash = await sha256Hex(ip || "unknown");
+    const nowIso = new Date().toISOString();
+
+    await env.DB.prepare(`
+      INSERT INTO newsletter_subscribers (id, email, ip_hash, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(email) DO UPDATE SET updated_at = ?
+    `).bind(subId, email, ipHash, nowIso, nowIso, nowIso).run().catch(err => {
+      console.error("DB insert newsletter_subscribers error:", err);
+    });
+
+    return json({
+      ok: true,
+      message: "Thank you for subscribing to GymLedger updates."
     });
   }
 
@@ -17741,9 +17804,11 @@ export {
   sendMemberPassEmail,
   ensureCheckinModeColumns,
   ensureTvCheckinColumns,
+  ensureNewsletterTable,
   _resetCheckinModeCache,
   _resetTvCheckinCache,
   _resetTvLockouts,
+  _resetNewsletterCache,
   autoCheckoutStaleVisits,
   dateNow,
   isLocalOrTest,

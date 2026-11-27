@@ -80,8 +80,8 @@
 /*.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-# Root JS and CSS (Versioned via ?v= query parameter in HTML)
+# Root JS and CSS fallback (Unversioned gets no-cache; Cloudflare Worker attaches 1-year immutable when ?v= is present)
 /*.css
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: no-cache, must-revalidate
 /*.js
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: no-cache, must-revalidate

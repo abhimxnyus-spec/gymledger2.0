@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="What is GymLedger? Gym Management Software for Independent Gyms in India">
   <meta name="twitter:description" content="GymLedger is gym management software for independent gyms in India. It handles member records, QR check-ins, membership expiry tracking, fee collection, and instant digital receipts, with a free 30-day trial.">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/style.css?v=53b1c501d4">
 
   <script type="application/ld+json">
   {
@@ -81,6 +81,7 @@
 <body>
 
   <a href="#main-content" class="skip-to-content" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:9999;">Skip to content</a>
+    <a href="#main-content" class="skip-to-content" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:9999;">Skip to content</a>
     <header class="site-header" id="site-header" role="banner">
       <div class="site-header-inner">
         <!-- LEFT: Canonical Logo -->
@@ -203,6 +204,36 @@
       </div>
     </div>
 
+    <!-- Mobile full-screen panel -->
+    <div class="site-mobile-panel" id="site-mobile-panel" role="dialog" aria-modal="true" aria-label="Navigation menu" aria-hidden="true">
+      <div class="mobile-panel-inner">
+        <div class="mobile-panel-section">
+          <span class="mobile-section-label">EXPLORE</span>
+          <a class="mobile-nav-row" href="#how-it-works"><span>How It Works</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="#qr-attendance"><span>QR Attendance</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="#tv-checkin"><span>TV Check-In Kiosk</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/features"><span>Features</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/pricing" data-nav-pricing><span>Pricing</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/faq"><span>FAQ</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/gyms" data-action="gyms"><span>Gym Directory</span><span class="mobile-row-arrow">→</span></a>
+        </div>
+        <div class="mobile-panel-divider"></div>
+        <div class="mobile-panel-section">
+          <span class="mobile-section-label">MORE</span>
+          <a class="mobile-nav-row" href="/about" data-page="about"><span>About</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/contact" data-page="contact"><span>Support</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/blog"><span>Blog &amp; Guides</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="#check-membership"><span>Check Membership</span><span class="mobile-row-arrow">→</span></a>
+        </div>
+        <div class="mobile-panel-footer">
+          
+            <a href="/#request-account" class="btn btn-primary mobile-trial-btn" data-action="request-account" data-gl-trial style="width:100%;margin-bottom:8px;padding:12px;font-size:14px;font-weight:700;text-align:center;display:block;">Start Free Trial ↗</a>
+            <a href="/login" class="btn btn-outline mobile-login-btn" data-action="login" style="width:100%;margin-bottom:8px;text-align:center;border:1px solid rgba(125,255,0,0.35);color:#e2ebe3;padding:10px;font-size:13px;display:block;box-sizing:border-box;border-radius:10px;">Owner Login ↗</a>
+          
+        </div>
+      </div>
+    </div>
+
   <main class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/">Home</a>
@@ -263,9 +294,10 @@
 
             <div class="site-footer-newsletter">
               <h3 class="site-footer-newsletter-title">Stay in the loop.</h3>
-              <form class="site-footer-form" id="footer-newsletter-form" onsubmit="event.preventDefault(); var btn=this.querySelector('.site-footer-btn'), inp=this.querySelector('.site-footer-input'), msg=document.getElementById('footer-newsletter-msg'); if(inp && inp.value && inp.checkValidity()){ btn.textContent='Subscribed ✓'; btn.style.background='var(--accent-deep, #15803d)'; inp.disabled=true; if(msg){ msg.style.display='block'; } setTimeout(function(){ btn.textContent='Subscribe'; btn.style.background=''; inp.disabled=false; inp.value=''; if(msg) msg.style.display='none'; }, 4000); }">
+              <form class="site-footer-form" id="footer-newsletter-form" novalidate>
                 <input
                   type="email"
+                  name="email"
                   class="site-footer-input"
                   placeholder="Enter your email"
                   required
@@ -275,7 +307,7 @@
                   Subscribe
                 </button>
               </form>
-              <div id="footer-newsletter-msg" class="site-footer-msg" style="display:none;color:#4ade80;font-size:12px;margin-top:6px;">✓ You're on the list! We'll keep you posted.</div>
+              <div id="footer-newsletter-msg" class="site-footer-msg" style="display:none;font-size:12px;margin-top:6px;" role="status"></div>
               <p class="site-footer-subtext">
                 By subscribing you agree to our <a href="/terms" data-page="terms">Terms &amp; Conditions</a> and <a href="/privacy" data-page="privacy">Privacy Policy</a>. You can unsubscribe at any time.
               </p>
@@ -360,6 +392,6 @@
     </footer>
 
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"2c19044ef4c141088fb877421ab44cfc","r":1,"spa":2}' crossorigin="anonymous"></script>
-  <script src="/layout.js?v=2.6.0"></script>
+  <script src="/layout.js?v=53b1c501d4"></script>
 </body>
 </html>

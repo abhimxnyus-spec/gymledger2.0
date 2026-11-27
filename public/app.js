@@ -1563,6 +1563,9 @@ async function handleSubscribe(plan, buttonEl) {
 window.handleSubscribe = handleSubscribe;
 
 function brand() {
+  if (typeof renderSharedLogo === "function") {
+    return renderSharedLogo();
+  }
   return `<a class="brand" href="/" data-action="home" aria-label="GymLedger logo"><picture class="brand-picture"><source media="(max-width: 480px)" srcset="/logo-mark.webp" type="image/webp"><source media="(max-width: 480px)" srcset="/logo-mark.png" type="image/png"><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" alt="GymLedger logo" class="brand-logo" width="160" height="42" loading="eager" decoding="async"></picture></a>`;
 }
 
@@ -7849,11 +7852,7 @@ function publicPricingPage() {
     <div class="site-shell">
       <header class="site-header" id="site-header" role="banner">
         <div class="site-header-inner">
-          <a href="/" id="gl-slot" data-action="home" aria-label="GymLedger home" style="display:block;width:136px">
-            <span class="gl-logo gl-live" role="img" aria-label="GymLedger logo">
-              <i class="gl-layer gl-l"></i><i class="gl-layer gl-r"></i><i class="gl-layer gl-c"></i><i class="gl-layer gl-w"></i>
-            </span>
-          </a>
+          ${brand()}
           <div class="site-header-right">
             <nav class="site-nav" aria-label="Main">
               <a href="/#how-it-works" class="site-nav-link">How It Works</a>

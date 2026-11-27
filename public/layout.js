@@ -1,0 +1,356 @@
+// All new pages must use this Layout.
+
+/**
+ * GymLedger Shared Layout Component
+ * Defines canonical Logo, Header, and Footer used across all GymLedger pages:
+ * Landing, /contact, /features, /faq, /pricing, dashboard shell, /kiosk, /checkin,
+ * and any new pages.
+ */
+
+function renderSharedLogo(options = {}) {
+  const {
+    href = "/",
+    ariaLabel = "GymLedger logo",
+    className = "brand",
+    badge = "",
+    width = 160,
+    height = 42,
+    dataAction = "home"
+  } = options;
+  const actionAttr = dataAction ? ` data-action="${dataAction}"` : "";
+  const badgeHtml = badge ? `<span class="brand-badge">${badge}</span>` : "";
+  return `<a class="${className}" href="${href}"${actionAttr} aria-label="${ariaLabel}"><picture class="brand-picture"><source media="(max-width: 480px)" srcset="/logo-mark.webp" type="image/webp"><source media="(max-width: 480px)" srcset="/logo-mark.png" type="image/png"><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" alt="GymLedger logo" class="brand-logo" width="${width}" height="${height}" loading="eager" decoding="async"></picture>${badgeHtml}</a>`;
+}
+
+function renderSharedHeader(options = {}) {
+  const {
+    currentPage = "",
+    user = null,
+    badge = "",
+    showAuth = true
+  } = options;
+
+  const isHome = currentPage === "home" || currentPage === "" || currentPage === "/";
+  const navHref = (anchor) => (isHome || !user) ? anchor : ('/' + anchor);
+
+  const isProduct = ["features", "how-it-works", "qr-attendance", "tv-checkin", "check-membership"].includes(currentPage);
+  const isPricing = currentPage === "pricing";
+  const isGyms = currentPage === "gyms" || currentPage === "directory";
+  const isAbout = currentPage === "about";
+  const isContact = currentPage === "contact";
+  const isFaq = currentPage === "faq";
+  const isBlog = currentPage === "blog" || currentPage.startsWith("blog");
+
+  return `
+    <a href="#main-content" class="skip-to-content" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:9999;">Skip to content</a>
+    <header class="site-header" id="site-header" role="banner">
+      <div class="site-header-inner">
+        <!-- LEFT: Canonical Logo -->
+        <div class="site-header-logo-wrap">
+          ${renderSharedLogo({ badge })}
+        </div>
+
+        <!-- RIGHT: Navigation & Actions grouped on the right -->
+        <div class="site-header-right">
+          <nav class="site-nav" aria-label="Main Navigation">
+            <!-- Product dropdown -->
+            <div class="site-nav-more-wrap">
+              <button class="site-nav-more-btn${isProduct ? ' active' : ''}" id="site-nav-product-btn"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="site-nav-product-panel"
+                type="button">
+                Product <span class="more-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="site-nav-more-panel" id="site-nav-product-panel" role="menu" aria-label="Product navigation">
+                <a class="site-nav-more-item" href="${navHref('#how-it-works')}" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">How It Works</span>
+                  <span class="more-item-desc">3-minute setup for your gym</span>
+                </a>
+                <a class="site-nav-more-item" href="${navHref('#qr-attendance')}" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">QR Attendance</span>
+                  <span class="more-item-desc">Fast pass check-ins without queues</span>
+                </a>
+                <a class="site-nav-more-item" href="${navHref('#tv-checkin')}" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">TV Check-In Kiosk</span>
+                  <span class="more-item-desc">Hands-free Android TV reception</span>
+                </a>
+                <a class="site-nav-more-item" href="${navHref('#check-membership')}" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">Check Membership</span>
+                  <span class="more-item-desc">Look up your plan and expiry date</span>
+                </a>
+                <a class="site-nav-more-item${currentPage === 'features' ? ' current' : ''}" href="/features" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">Features Overview</span>
+                  <span class="more-item-desc">Complete platform capabilities</span>
+                </a>
+              </div>
+            </div>
+
+            <a href="/pricing" class="site-nav-link${isPricing ? ' active' : ''}" data-nav-pricing>Pricing</a>
+            <a href="/gyms" class="site-nav-link${isGyms ? ' active' : ''}" data-action="gyms">Directory</a>
+
+            <!-- Resources dropdown -->
+            <div class="site-nav-more-wrap">
+              <button class="site-nav-more-btn${(isFaq || isBlog || isAbout || isContact) ? ' active' : ''}" id="site-nav-more-btn"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="site-nav-more-panel"
+                type="button">
+                Resources <span class="more-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="site-nav-more-panel" id="site-nav-more-panel" role="menu" aria-label="Resources navigation">
+                <a class="site-nav-more-item${isFaq ? ' current' : ''}" href="/faq" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">FAQ</span>
+                  <span class="more-item-desc">Common questions answered</span>
+                </a>
+                <a class="site-nav-more-item${isBlog ? ' current' : ''}" href="/blog" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">Blog &amp; Guides</span>
+                  <span class="more-item-desc">Gym SOPs, GST &amp; retention tips</span>
+                </a>
+                <a class="site-nav-more-item${isAbout ? ' current' : ''}" href="/about" data-page="about" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">About</span>
+                  <span class="more-item-desc">Who builds GymLedger and why</span>
+                </a>
+                <a class="site-nav-more-item${isContact ? ' current' : ''}" href="/contact" data-page="contact" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">Support</span>
+                  <span class="more-item-desc">Get help or contact the team</span>
+                </a>
+              </div>
+            </div>
+          </nav>
+
+          ${showAuth ? `
+            <div class="site-header-actions" style="display:flex;align-items:center;gap:10px;">
+              ${user ? `
+                <a href="/#dashboard" class="btn btn-primary site-login-btn" data-action="dashboard">Workspace ↗</a>
+              ` : `
+                <a href="/login" class="site-login-ghost" data-action="login">Owner Login</a>
+                <a href="/#request-account" class="btn btn-primary site-nav-trial-btn site-trial-shine" data-action="request-account" data-gl-trial>Start Free Trial ↗</a>
+              `}
+              <!-- Mobile hamburger -->
+              <button class="site-hamburger" id="site-hamburger"
+                aria-label="Open menu" aria-expanded="false" aria-controls="site-mobile-panel"
+                type="button">
+                <span class="hamburger-bar"></span>
+                <span class="hamburger-bar"></span>
+                <span class="hamburger-bar"></span>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile full-screen panel -->
+    <div class="site-mobile-panel" id="site-mobile-panel" role="dialog" aria-modal="true" aria-label="Navigation menu" aria-hidden="true">
+      <div class="mobile-panel-inner">
+        <div class="mobile-panel-section">
+          <span class="mobile-section-label">EXPLORE</span>
+          <a class="mobile-nav-row" href="${navHref('#how-it-works')}"><span>How It Works</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="${navHref('#qr-attendance')}"><span>QR Attendance</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="${navHref('#tv-checkin')}"><span>TV Check-In Kiosk</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/features"><span>Features</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/pricing" data-nav-pricing><span>Pricing</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/faq"><span>FAQ</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/gyms" data-action="gyms"><span>Gym Directory</span><span class="mobile-row-arrow">→</span></a>
+        </div>
+        <div class="mobile-panel-divider"></div>
+        <div class="mobile-panel-section">
+          <span class="mobile-section-label">MORE</span>
+          <a class="mobile-nav-row${isAbout ? ' current' : ''}" href="/about" data-page="about"><span>About</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row${isContact ? ' current' : ''}" href="/contact" data-page="contact"><span>Support</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row${isBlog ? ' current' : ''}" href="/blog"><span>Blog &amp; Guides</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="${navHref('#check-membership')}"><span>Check Membership</span><span class="mobile-row-arrow">→</span></a>
+        </div>
+        <div class="mobile-panel-footer">
+          ${user ? `
+            <a href="/#dashboard" class="btn btn-primary mobile-login-btn" data-action="dashboard" style="width:100%;text-align:center;display:block;">Workspace ↗</a>
+          ` : `
+            <a href="/#request-account" class="btn btn-primary mobile-trial-btn" data-action="request-account" data-gl-trial style="width:100%;margin-bottom:8px;padding:12px;font-size:14px;font-weight:700;text-align:center;display:block;">Start Free Trial ↗</a>
+            <a href="/login" class="btn btn-outline mobile-login-btn" data-action="login" style="width:100%;margin-bottom:8px;text-align:center;border:1px solid rgba(125,255,0,0.35);color:#e2ebe3;padding:10px;font-size:13px;display:block;box-sizing:border-box;border-radius:10px;">Owner Login ↗</a>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSharedFooter(options = {}) {
+  const year = new Date().getFullYear();
+  return `
+    <footer class="site-footer-v2">
+      <div class="site-footer-card">
+        <div class="site-footer-main">
+          <div class="site-footer-left">
+            <div class="site-footer-brand-wrap">
+              ${renderSharedLogo()}
+            </div>
+
+            <div class="site-footer-newsletter">
+              <h3 class="site-footer-newsletter-title">Stay in the loop.</h3>
+              <form class="site-footer-form" id="footer-newsletter-form" onsubmit="event.preventDefault(); var btn=this.querySelector('.site-footer-btn'), inp=this.querySelector('.site-footer-input'), msg=document.getElementById('footer-newsletter-msg'); if(inp && inp.value && inp.checkValidity()){ btn.textContent='Subscribed ✓'; btn.style.background='var(--accent-deep, #15803d)'; inp.disabled=true; if(msg){ msg.style.display='block'; } setTimeout(function(){ btn.textContent='Subscribe'; btn.style.background=''; inp.disabled=false; inp.value=''; if(msg) msg.style.display='none'; }, 4000); }">
+                <input
+                  type="email"
+                  class="site-footer-input"
+                  placeholder="Enter your email"
+                  required
+                  aria-label="Email address for GymLedger newsletter"
+                />
+                <button type="submit" class="site-footer-btn">
+                  Subscribe
+                </button>
+              </form>
+              <div id="footer-newsletter-msg" class="site-footer-msg" style="display:none;color:#4ade80;font-size:12px;margin-top:6px;">✓ You're on the list! We'll keep you posted.</div>
+              <p class="site-footer-subtext">
+                By subscribing you agree to our <a href="/terms" data-page="terms">Terms &amp; Conditions</a> and <a href="/privacy" data-page="privacy">Privacy Policy</a>. You can unsubscribe at any time.
+              </p>
+            </div>
+          </div>
+
+          <div class="site-footer-links-grid">
+            <div class="site-footer-group">
+              <h4>Company</h4>
+              <ul>
+                <li><a href="/about" data-page="about">About Us</a></li>
+                <li><a href="/pricing">Pricing Plans</a></li>
+                <li><a href="/features">Features</a></li>
+                <li><a href="/faq">FAQ</a></li>
+                <li><a href="/contact" data-page="contact">Contact</a></li>
+                <li><a href="/login" data-action="login">Owner Login</a></li>
+              </ul>
+            </div>
+
+            <div class="site-footer-group">
+              <h4>Legal</h4>
+              <ul class="legal-footer-links">
+                <li><a href="/privacy" data-page="privacy">Privacy Policy</a></li>
+                <li><a href="/terms" data-page="terms">Terms of Service</a></li>
+                <li><a href="/cookies" data-page="cookies">Cookie Policy</a></li>
+                <li><a href="/data-deletion" data-page="data-deletion">Data Deletion</a></li>
+                <li><a href="/privacy" data-page="privacy">Security &amp; D1</a></li>
+              </ul>
+            </div>
+
+            <div class="site-footer-group">
+              <h4>Social &amp; Help</h4>
+              <ul>
+                <li>
+                  <a href="https://www.instagram.com/gymledgeronline/" target="_blank" rel="me noopener" class="site-footer-social-link" style="display:inline-flex;align-items:center;gap:7px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#E1306C;flex-shrink:0;">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                    <span>Instagram</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://wa.me/919796373449" target="_blank" rel="noopener noreferrer" class="site-footer-social-link" style="display:inline-flex;align-items:center;gap:7px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#25D366;flex-shrink:0;">
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                    </svg>
+                    <span>WhatsApp Support</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/contact" data-page="contact" class="link-email" style="display:inline-flex;align-items:center;gap:7px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;">
+                      <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                    <span>Contact Support</span>
+                  </a>
+                </li>
+                <li><a href="/gyms">Community Gyms</a></li>
+                <li><a href="/contact" data-page="contact">Emergency Backup</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="site-footer-bottom-bar">
+          <div class="site-footer-bottom-links">
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms</a>
+            <a href="/cookies">Cookies</a>
+            <a href="/data-deletion">Data Deletion</a>
+          </div>
+
+          <p class="site-footer-bottom-operator">Owned and operated by <a href="https://instagram.com/abhimxnyus" target="_blank" style="text-decoration: underline; font-weight: bold;">@abhimxnyus</a> and <a href="https://instagram.com/repsbeforememes" target="_blank" style="text-decoration: underline; font-weight: bold;">@repsbeforememes</a></p>
+          <p class="site-footer-bottom-copyright">© ${year} GymLedger. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  `;
+}
+
+function wireSharedLayoutInteractions() {
+  const hamburger = document.getElementById("site-hamburger");
+  const panel = document.getElementById("site-mobile-panel");
+  if (hamburger && panel && !hamburger.__bound) {
+    hamburger.__bound = true;
+    hamburger.addEventListener("click", () => {
+      const open = panel.classList.toggle("open");
+      hamburger.setAttribute("aria-expanded", String(open));
+      panel.setAttribute("aria-hidden", String(!open));
+    });
+    panel.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        panel.classList.remove("open");
+        hamburger.setAttribute("aria-expanded", "false");
+        panel.setAttribute("aria-hidden", "true");
+      });
+    });
+  }
+
+  ['site-nav-product-btn', 'site-nav-more-btn'].forEach(btnId => {
+    const btn = document.getElementById(btnId);
+    if (!btn || btn.__bound) return;
+    btn.__bound = true;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wrap = btn.closest(".site-nav-more-wrap");
+      const isOpen = wrap ? wrap.classList.contains("open") : false;
+      document.querySelectorAll(".site-nav-more-wrap").forEach(w => w.classList.remove("open"));
+      document.querySelectorAll(".site-nav-more-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+      if (wrap && !isOpen) {
+        wrap.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+
+  document.addEventListener("click", () => {
+    document.querySelectorAll(".site-nav-more-wrap").forEach(w => w.classList.remove("open"));
+    document.querySelectorAll(".site-nav-more-btn").forEach(b => b.setAttribute("aria-expanded", "false"));
+  });
+}
+
+// Auto-wire on load
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener("DOMContentLoaded", wireSharedLayoutInteractions);
+  } else {
+    wireSharedLayoutInteractions();
+  }
+}
+
+// Export for Node and browser
+if (typeof globalThis !== 'undefined') {
+  globalThis.GymLedgerLayout = {
+    renderSharedLogo,
+    renderSharedHeader,
+    renderSharedFooter,
+    wireSharedLayoutInteractions
+  };
+  globalThis.renderSharedLogo = renderSharedLogo;
+  globalThis.renderSharedHeader = renderSharedHeader;
+  globalThis.renderSharedFooter = renderSharedFooter;
+  globalThis.brand = renderSharedLogo;
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    renderSharedLogo,
+    renderSharedHeader,
+    renderSharedFooter,
+    wireSharedLayoutInteractions
+  };
+}

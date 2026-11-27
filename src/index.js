@@ -17625,7 +17625,25 @@ Sitemap: https://gymledger.online/sitemap.xml
       return new Response(secured.body, { status: secured.status, statusText: secured.statusText, headers: h });
     }
 
-    if (url.pathname === "/" || url.pathname.endsWith(".html") || url.pathname.endsWith(".css") || url.pathname.endsWith(".js")) {
+    if (url.pathname === "/sw.js") {
+      const h = new Headers(secured.headers);
+      h.set("cache-control", "no-cache, no-store, must-revalidate");
+      return new Response(secured.body, { status: secured.status, statusText: secured.statusText, headers: h });
+    }
+
+    if (url.pathname === "/" || url.pathname.endsWith(".html")) {
+      const h = new Headers(secured.headers);
+      h.set("cache-control", "no-cache, must-revalidate");
+      return new Response(secured.body, { status: secured.status, statusText: secured.statusText, headers: h });
+    }
+
+    if (url.searchParams.has("v") || url.pathname.startsWith("/assets/")) {
+      const h = new Headers(secured.headers);
+      h.set("cache-control", "public, max-age=31536000, immutable");
+      return new Response(secured.body, { status: secured.status, statusText: secured.statusText, headers: h });
+    }
+
+    if (url.pathname.endsWith(".css") || url.pathname.endsWith(".js")) {
       const h = new Headers(secured.headers);
       h.set("cache-control", "no-cache, must-revalidate");
       return new Response(secured.body, { status: secured.status, statusText: secured.statusText, headers: h });

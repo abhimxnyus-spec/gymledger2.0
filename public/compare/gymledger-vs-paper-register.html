@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <meta property="og:image" content="https://gymledger.online/logo.png">
+  <meta name="twitter:image" content="https://gymledger.online/logo.png">
+
   <title>GymLedger vs Paper Register for Gyms | GymLedger</title>
   <meta name="description" content="Why Indian gyms are upgrading from paper registers to GymLedger: prevent fee fraud, stop manual check-in logbooks, and automate fee renewal reminders.">
   <link rel="canonical" href="https://gymledger.online/compare/gymledger-vs-paper-register">
@@ -11,13 +16,9 @@
   <meta property="og:url" content="https://gymledger.online/compare/gymledger-vs-paper-register">
   <meta property="og:title" content="GymLedger vs Paper Register: Why Indian Gyms are Moving to Cloud Software">
   <meta property="og:description" content="Comparison between GymLedger and paper registers for Indian gyms. Prevent lost member records, unattended check-ins, and forgotten fee renewals.">
-  <meta property="og:image" content="https://gymledger.online/images/og-image.png">
-
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GymLedger vs Paper Register: Why Indian Gyms are Moving to Cloud Software">
   <meta name="twitter:description" content="Comparison between GymLedger and paper registers for Indian gyms. Prevent lost member records, unattended check-ins, and forgotten fee renewals.">
-  <meta name="twitter:image" content="https://gymledger.online/images/og-image.png">
-
   <link rel="stylesheet" href="/style.css">
 
   <script type="application/ld+json">
@@ -51,7 +52,7 @@
         "@type": "Article",
         "headline": "GymLedger vs Paper Register: Why Indian Gyms are Moving to Cloud Software",
         "description": "Comparison between GymLedger and paper registers for Indian gyms. Prevent lost member records, unattended check-ins, and forgotten fee renewals.",
-        "image": "https://gymledger.online/images/og-image.png",
+        "image": "https://gymledger.online/logo.png",
         "datePublished": "2026-11-03T09:00:00+05:30",
         "dateModified": "2026-11-08T18:00:00+05:30",
         "author": {
@@ -83,24 +84,128 @@
 </head>
 <body>
 
-  <header class="site-header">
-    <div class="container nav-container">
-      <a href="/" class="logo-area">
-        <span class="logo-badge">GL</span>
-        <span>GymLedger</span>
-      </a>
-      <nav class="main-nav">
-        <a href="/">Home</a>
-        <a href="/features">Features</a>
-        <a href="/pricing">Pricing</a>
-        <a href="/faq">FAQ</a>
-        <a href="/about">About</a>
-        <a href="/blog">Blog</a>
-        <a href="/gym-pricing-calculator">Calculators</a>
-        <a href="/pricing" class="btn btn-primary">Start 30-Day Free Trial</a>
-      </nav>
+  <a href="#main-content" class="skip-to-content" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:9999;">Skip to content</a>
+    <header class="site-header" id="site-header" role="banner">
+      <div class="site-header-inner">
+        <!-- LEFT: Canonical Logo -->
+        <div class="site-header-logo-wrap">
+          <a class="brand" href="/" data-action="home" aria-label="GymLedger logo"><picture class="brand-picture"><source media="(max-width: 480px)" srcset="/logo-mark.webp" type="image/webp"><source media="(max-width: 480px)" srcset="/logo-mark.png" type="image/png"><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" alt="GymLedger logo" class="brand-logo" width="160" height="42" loading="eager" decoding="async"></picture></a>
+        </div>
+
+        <!-- RIGHT: Navigation & Actions grouped on the right -->
+        <div class="site-header-right">
+          <nav class="site-nav" aria-label="Main Navigation">
+            <!-- Product dropdown -->
+            <div class="site-nav-more-wrap">
+              <button class="site-nav-more-btn" id="site-nav-product-btn"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="site-nav-product-panel"
+                type="button">
+                Product <span class="more-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="site-nav-more-panel" id="site-nav-product-panel" role="menu" aria-label="Product navigation">
+                <a class="site-nav-more-item" href="#how-it-works" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">How It Works</span>
+                  <span class="more-item-desc">3-minute setup for your gym</span>
+                </a>
+                <a class="site-nav-more-item" href="#qr-attendance" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">QR Attendance</span>
+                  <span class="more-item-desc">Fast pass check-ins without queues</span>
+                </a>
+                <a class="site-nav-more-item" href="#tv-checkin" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">TV Check-In Kiosk</span>
+                  <span class="more-item-desc">Hands-free Android TV reception</span>
+                </a>
+                <a class="site-nav-more-item" href="#check-membership" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">Check Membership</span>
+                  <span class="more-item-desc">Look up your plan and expiry date</span>
+                </a>
+                <a class="site-nav-more-item" href="/features" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">Features Overview</span>
+                  <span class="more-item-desc">Complete platform capabilities</span>
+                </a>
+              </div>
+            </div>
+
+            <a href="/pricing" class="site-nav-link" data-nav-pricing>Pricing</a>
+            <a href="/gyms" class="site-nav-link" data-action="gyms">Directory</a>
+
+            <!-- Resources dropdown -->
+            <div class="site-nav-more-wrap">
+              <button class="site-nav-more-btn" id="site-nav-more-btn"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="site-nav-more-panel"
+                type="button">
+                Resources <span class="more-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="site-nav-more-panel" id="site-nav-more-panel" role="menu" aria-label="Resources navigation">
+                <a class="site-nav-more-item" href="/faq" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">FAQ</span>
+                  <span class="more-item-desc">Common questions answered</span>
+                </a>
+                <a class="site-nav-more-item" href="/blog" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">Blog &amp; Guides</span>
+                  <span class="more-item-desc">Gym SOPs, GST &amp; retention tips</span>
+                </a>
+                <a class="site-nav-more-item" href="/about" data-page="about" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">About</span>
+                  <span class="more-item-desc">Who builds GymLedger and why</span>
+                </a>
+                <a class="site-nav-more-item" href="/contact" data-page="contact" role="menuitem" tabindex="-1">
+                  <span class="more-item-title">Support</span>
+                  <span class="more-item-desc">Get help or contact the team</span>
+                </a>
+              </div>
+            </div>
+          </nav>
+
+          
+            <div class="site-header-actions" style="display:flex;align-items:center;gap:10px;">
+              
+                <a href="/login" class="site-login-ghost" data-action="login">Owner Login</a>
+                <a href="/#request-account" class="btn btn-primary site-nav-trial-btn site-trial-shine" data-action="request-account" data-gl-trial>Start Free Trial ↗</a>
+              
+              <!-- Mobile hamburger -->
+              <button class="site-hamburger" id="site-hamburger"
+                aria-label="Open menu" aria-expanded="false" aria-controls="site-mobile-panel"
+                type="button">
+                <span class="hamburger-bar"></span>
+                <span class="hamburger-bar"></span>
+                <span class="hamburger-bar"></span>
+              </button>
+            </div>
+          
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile full-screen panel -->
+    <div class="site-mobile-panel" id="site-mobile-panel" role="dialog" aria-modal="true" aria-label="Navigation menu" aria-hidden="true">
+      <div class="mobile-panel-inner">
+        <div class="mobile-panel-section">
+          <span class="mobile-section-label">EXPLORE</span>
+          <a class="mobile-nav-row" href="#how-it-works"><span>How It Works</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="#qr-attendance"><span>QR Attendance</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="#tv-checkin"><span>TV Check-In Kiosk</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/features"><span>Features</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/pricing" data-nav-pricing><span>Pricing</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/faq"><span>FAQ</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/gyms" data-action="gyms"><span>Gym Directory</span><span class="mobile-row-arrow">→</span></a>
+        </div>
+        <div class="mobile-panel-divider"></div>
+        <div class="mobile-panel-section">
+          <span class="mobile-section-label">MORE</span>
+          <a class="mobile-nav-row" href="/about" data-page="about"><span>About</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/contact" data-page="contact"><span>Support</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="/blog"><span>Blog &amp; Guides</span><span class="mobile-row-arrow">→</span></a>
+          <a class="mobile-nav-row" href="#check-membership"><span>Check Membership</span><span class="mobile-row-arrow">→</span></a>
+        </div>
+        <div class="mobile-panel-footer">
+          
+            <a href="/#request-account" class="btn btn-primary mobile-trial-btn" data-action="request-account" data-gl-trial style="width:100%;margin-bottom:8px;padding:12px;font-size:14px;font-weight:700;text-align:center;display:block;">Start Free Trial ↗</a>
+            <a href="/login" class="btn btn-outline mobile-login-btn" data-action="login" style="width:100%;margin-bottom:8px;text-align:center;border:1px solid rgba(125,255,0,0.35);color:#e2ebe3;padding:10px;font-size:13px;display:block;box-sizing:border-box;border-radius:10px;">Owner Login ↗</a>
+          
+        </div>
+      </div>
     </div>
-  </header>
 
   <main class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -194,50 +299,113 @@
     </article>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <h4>GymLedger</h4>
-          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
-            GymLedger is gym management software for independent gyms in India. It handles member records, QR check-ins, membership expiry tracking, fee collection, and instant digital receipts, with a free 30-day trial.
-          </p>
-          <p style="font-size: 0.85rem; color: var(--text-muted);">Founded by Abhimanyu Sharma.</p>
+  <footer class="site-footer-v2">
+      <div class="site-footer-card">
+        <div class="site-footer-main">
+          <div class="site-footer-left">
+            <div class="site-footer-brand-wrap">
+              <a class="brand" href="/" data-action="home" aria-label="GymLedger logo"><picture class="brand-picture"><source media="(max-width: 480px)" srcset="/logo-mark.webp" type="image/webp"><source media="(max-width: 480px)" srcset="/logo-mark.png" type="image/png"><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" alt="GymLedger logo" class="brand-logo" width="160" height="42" loading="eager" decoding="async"></picture></a>
+            </div>
+
+            <div class="site-footer-newsletter">
+              <h3 class="site-footer-newsletter-title">Stay in the loop.</h3>
+              <form class="site-footer-form" id="footer-newsletter-form" onsubmit="event.preventDefault(); var btn=this.querySelector('.site-footer-btn'), inp=this.querySelector('.site-footer-input'), msg=document.getElementById('footer-newsletter-msg'); if(inp && inp.value && inp.checkValidity()){ btn.textContent='Subscribed ✓'; btn.style.background='var(--accent-deep, #15803d)'; inp.disabled=true; if(msg){ msg.style.display='block'; } setTimeout(function(){ btn.textContent='Subscribe'; btn.style.background=''; inp.disabled=false; inp.value=''; if(msg) msg.style.display='none'; }, 4000); }">
+                <input
+                  type="email"
+                  class="site-footer-input"
+                  placeholder="Enter your email"
+                  required
+                  aria-label="Email address for GymLedger newsletter"
+                />
+                <button type="submit" class="site-footer-btn">
+                  Subscribe
+                </button>
+              </form>
+              <div id="footer-newsletter-msg" class="site-footer-msg" style="display:none;color:#4ade80;font-size:12px;margin-top:6px;">✓ You're on the list! We'll keep you posted.</div>
+              <p class="site-footer-subtext">
+                By subscribing you agree to our <a href="/terms" data-page="terms">Terms &amp; Conditions</a> and <a href="/privacy" data-page="privacy">Privacy Policy</a>. You can unsubscribe at any time.
+              </p>
+            </div>
+          </div>
+
+          <div class="site-footer-links-grid">
+            <div class="site-footer-group">
+              <h4>Company</h4>
+              <ul>
+                <li><a href="/about" data-page="about">About Us</a></li>
+                <li><a href="/pricing">Pricing Plans</a></li>
+                <li><a href="/features">Features</a></li>
+                <li><a href="/faq">FAQ</a></li>
+                <li><a href="/contact" data-page="contact">Contact</a></li>
+                <li><a href="/login" data-action="login">Owner Login</a></li>
+              </ul>
+            </div>
+
+            <div class="site-footer-group">
+              <h4>Legal</h4>
+              <ul class="legal-footer-links">
+                <li><a href="/privacy" data-page="privacy">Privacy Policy</a></li>
+                <li><a href="/terms" data-page="terms">Terms of Service</a></li>
+                <li><a href="/cookies" data-page="cookies">Cookie Policy</a></li>
+                <li><a href="/data-deletion" data-page="data-deletion">Data Deletion</a></li>
+                <li><a href="/privacy" data-page="privacy">Security &amp; D1</a></li>
+              </ul>
+            </div>
+
+            <div class="site-footer-group">
+              <h4>Social &amp; Help</h4>
+              <ul>
+                <li>
+                  <a href="https://www.instagram.com/gymledgeronline/" target="_blank" rel="me noopener" class="site-footer-social-link" style="display:inline-flex;align-items:center;gap:7px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#E1306C;flex-shrink:0;">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                    <span>Instagram</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="https://wa.me/919796373449" target="_blank" rel="noopener noreferrer" class="site-footer-social-link" style="display:inline-flex;align-items:center;gap:7px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#25D366;flex-shrink:0;">
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                    </svg>
+                    <span>WhatsApp Support</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/contact" data-page="contact" class="link-email" style="display:inline-flex;align-items:center;gap:7px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;">
+                      <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                    <span>Contact Support</span>
+                  </a>
+                </li>
+                <li><a href="/gyms">Community Gyms</a></li>
+                <li><a href="/contact" data-page="contact">Emergency Backup</a></li>
+              </ul>
+            </div>
+          </div>
         </div>
-        <div class="footer-col">
-          <h4>Navigation</h4>
-          <ul>
-            <li><a href="/features">Features</a></li>
-            <li><a href="/pricing">Pricing</a></li>
-            <li><a href="/faq">FAQ</a></li>
-            <li><a href="/about">About Us</a></li>
-            <li><a href="/what-is-gymledger">What is GymLedger?</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Comparisons</h4>
-          <ul>
-            <li><a href="/best-gym-management-software-india">Best Gym Software India</a></li>
-            <li><a href="/gym-software-for-small-gyms-india">Software for Small Gyms</a></li>
-            <li><a href="/compare/gymledger-vs-excel">GymLedger vs Excel</a></li>
-            <li><a href="/compare/gymledger-vs-paper-register">GymLedger vs Paper Register</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Connect</h4>
-          <ul>
-            <li><a href="https://www.instagram.com/gymledgeronline/" target="_blank" rel="me noopener">Instagram (@gymledgeronline)</a></li>
-            <li><a href="/contact">Contact Support</a></li>
-          </ul>
+
+        <div class="site-footer-bottom-bar">
+          <div class="site-footer-bottom-links">
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms</a>
+            <a href="/cookies">Cookies</a>
+            <a href="/data-deletion">Data Deletion</a>
+          </div>
+
+          <p class="site-footer-bottom-operator">Owned and operated by <a href="https://instagram.com/abhimxnyus" target="_blank" style="text-decoration: underline; font-weight: bold;">@abhimxnyus</a> and <a href="https://instagram.com/repsbeforememes" target="_blank" style="text-decoration: underline; font-weight: bold;">@repsbeforememes</a></p>
+          <p class="site-footer-bottom-copyright">© 2026 GymLedger. All rights reserved.</p>
         </div>
       </div>
-      <div class="footer-bottom">
-        <span>© 2026 GymLedger. All rights reserved.</span>
-        <span>Independent Gym Management Software for India</span>
-      </div>
-    </div>
-  </footer>
+    </footer>
 
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"2c19044ef4c141088fb877421ab44cfc","r":1,"spa":2}' crossorigin="anonymous"></script>
+  <script src="/layout.js?v=2.6.0"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
-// GymLedger Progressive Web App (PWA) Service Worker - Cache Busting & Pass-through
-const CACHE_NAME = "gymledger-v2.5.9";
+// GymLedger Progressive Web App (PWA) Service Worker - Cache Busting & Auto-Update
+const CACHE_NAME = "gymledger-v2.6.0";
 
-self.addEventListener("install", () => {
+self.addEventListener("install", event => {
   self.skipWaiting();
 });
 
@@ -13,6 +13,6 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
-  // Pass-through all requests directly to network
+  // Pass-through all requests directly to network for immediate fresh content
   return;
 });

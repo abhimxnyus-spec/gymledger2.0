@@ -30,6 +30,11 @@
   </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <meta property="og:image" content="https://gymledger.online/logo.png">
+  <meta name="twitter:image" content="https://gymledger.online/logo.png">
+
   <meta name="theme-color" content="#080b0a">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Transparent gym software pricing in India. 30-day free trial, then Basic Studio ₹149/month, Pro Annual ₹1,299/year, or Premium Plus ₹2,999/month.">
@@ -38,18 +43,9 @@
   <meta property="og:description" content="Transparent gym software pricing in India. 30-day free trial, then Basic Studio ₹149/month, Pro Annual ₹1,299/year, or Premium Plus ₹2,999/month.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://gymledger.online/pricing">
-  <meta property="og:image" content="https://gymledger.online/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GymLedger — Private Gym Operations &amp; Attendance">
   <meta name="twitter:description" content="Simple gym management app for Indian gyms: track memberships, monthly fees, attendance check-ins and receipts in one private workspace. Start a free 30-day trial.">
-  <meta name="twitter:image" content="https://gymledger.online/og-image.png">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="/logo-emblem-192.png">
-  <link rel="icon" type="image/png" href="/logo.png">
-  <link rel="apple-touch-icon" href="/logo-emblem.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -181,15 +177,25 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@1,800&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@700&family=Rajdhani:wght@700&family=Saira+Condensed:wght@800&family=Teko:wght@700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=2.5.9">
+  <link rel="stylesheet" href="/styles.css?v=2.6.0">
   <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
   <script src="/qrcode.js" defer></script>
-  <script src="/pricing-plans.js?v=2.5.9" defer></script>
-  <script src="/app.js?v=2.5.9" defer></script>
+  <script src="/layout.js?v=2.6.0" defer></script>
+  <script src="/pricing-plans.js?v=2.6.0" defer></script>
+  <script src="/app.js?v=2.6.0" defer></script>
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        navigator.serviceWorker.register('/sw.js').then(reg => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       });
     }
 

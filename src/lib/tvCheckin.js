@@ -229,6 +229,10 @@ export function renderTvDisplayHtml(gym, key, errorMsg = "") {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <meta property="og:image" content="https://gymledger.online/logo.png">
+  <meta name="twitter:image" content="https://gymledger.online/logo.png">
   <title>${gymName} · Live TV Check-In</title>
   <style>
     :root {
@@ -874,6 +878,10 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <meta property="og:image" content="https://gymledger.online/logo.png">
+  <meta name="twitter:image" content="https://gymledger.online/logo.png">
   <title>Self Check-In · ${gymName}</title>
   <style>
     :root {
@@ -920,6 +928,10 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
   <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <meta property="og:image" content="https://gymledger.online/logo.png">
+  <meta name="twitter:image" content="https://gymledger.online/logo.png">
   <title>Self Check-In · ${gymName}</title>
   <style>
     :root {
@@ -1057,6 +1069,14 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
 <body>
   <div class="checkin-card">
     <div class="brand-bar">
+      <div style="margin-bottom:12px;text-align:center;">
+        <picture class="brand-picture">
+          <source media="(max-width: 480px)" srcset="/logo-mark.webp" type="image/webp">
+          <source media="(max-width: 480px)" srcset="/logo-mark.png" type="image/png">
+          <source srcset="/logo.webp" type="image/webp">
+          <img src="/logo.png" alt="GymLedger" class="brand-logo" width="140" height="36" style="height:36px;width:auto;object-fit:contain;display:inline-block;" />
+        </picture>
+      </div>
       <h1 class="gym-title">${gymName}</h1>
       <span class="checkin-tag">📱 Quick Self Check-In</span>
     </div>

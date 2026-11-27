@@ -33,6 +33,14 @@ import { generateApiKey, hashApiKey, authenticatePublicApi } from "./lib/publicA
 import { signWebhookPayload, verifyWebhookSignature, dispatchWebhookEvent } from "./lib/webhooks.js";
 import { resolveDataResidencyRegion, validateCrossBorderTransfer, DATA_RESIDENCY_REGIONS } from "./lib/regionRouter.js";
 import { generateQrPng, generateQrBase64 } from "./lib/qrPng.js";
+import {
+  renderTvDisplayHtml,
+  renderPhoneCheckinHtml,
+  recordFailedCheckinAttempt,
+  isCheckinLockedOut,
+  resetFailedCheckinAttempts,
+  _resetTvLockouts
+} from "./lib/tvCheckin.js";
 
 const SESSION_SECONDS = 60 * 60 * 24 * 30; // 30 days
 const PBKDF2_ITERATIONS = 100000; // Cloudflare Workers max Web Crypto deriveBits iteration cap
@@ -334,21 +342,13 @@ function checkRateLimit(key, maxRequests = 60, windowSeconds = 60) {
 
 function isLocalOrTest(request) {
   try {
-    const urlHost = new URL(request.url).hostname.toLowerCase();
-    const headerHost = (request.headers.get("host") || "").split(":")[0].toLowerCase();
-    let originHost = "";
-    try {
-      const o = request.headers.get("origin");
-      if (o) originHost = new URL(o).hostname.toLowerCase();
-    } catch { }
-    const hasEdgeRay = !!request.headers.get("cf-ray");
-    return !hasEdgeRay ||
-      urlHost === "127.0.0.1" || urlHost === "localhost" || urlHost === "::1" ||
-      headerHost === "127.0.0.1" || headerHost === "localhost" || headerHost === "::1" ||
-      originHost === "127.0.0.1" || originHost === "localhost" || originHost === "::1" ||
-      request.headers.has("x-test-harness") ||
-      request.headers.has("x-test-otp-auth") ||
-      request.headers.has("x-test-client-ip");
+    // In production on Cloudflare Workers edge, cf-ray is ALWAYS present and cannot be forged by clients.
+    // If cf-ray is present, this is an edge request from the outside world — NEVER local or test.
+    // Client-controlled headers (Host, Origin, X-Test-*) are strictly ignored.
+    if (request.headers.has("cf-ray")) return false;
+
+    // When running outside Cloudflare edge (e.g. Node.js test runner, local test harness):
+    return true;
   } catch {
     return false;
   }
@@ -1709,6 +1709,225 @@ async function ensureCheckinModeColumns(env) {
   } catch {
     checkinModeColumnsChecked = true;
   }
+}
+
+// -------------------------------------------------------------
+// TV QR Self Check-In Schema & Pages
+// -------------------------------------------------------------
+let tvCheckinInitPromise = null;
+let tvCheckinColumnsChecked = false;
+
+function _resetTvCheckinCache() {
+  tvCheckinColumnsChecked = false;
+  tvCheckinInitPromise = null;
+}
+
+async function sha256Hex(str) {
+  if (typeof str !== "string") return "";
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function getGymByTvSecret(key, env, columns = "*") {
+  if (!key || typeof key !== "string") return null;
+  const keyHash = await sha256Hex(key);
+  return await env.DB.prepare(
+    `SELECT ${columns} FROM gyms WHERE tv_display_secret = ? LIMIT 1`
+  ).bind(keyHash).first().catch(() => null);
+}
+
+function getTrustedClientIp(request) {
+  // 1. Authoritative Cloudflare edge connecting IP (tamper-proof)
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
+
+  // 2. Automated test suite override (strictly honored only when cf-connecting-ip is absent in local or test environment)
+  if (isLocalOrTest(request)) {
+    const testIp = request.headers.get("x-test-client-ip")?.trim();
+    if (testIp) return testIp;
+    return "127.0.0.1";
+  }
+
+  // 3. In production, if cf-connecting-ip is missing, do NOT fall back to 127.0.0.1 to prevent shared IP lockout pools
+  return null;
+}
+
+async function ensureTvCheckinColumns(env) {
+  if (tvCheckinColumnsChecked) return;
+  if (!env.DB || typeof env.DB.prepare !== "function") return;
+  if (!tvCheckinInitPromise) {
+    tvCheckinInitPromise = (async () => {
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL)").run().catch(() => {});
+
+        // 1. Check & apply 0045 (gyms table columns & tv_checkin_tokens table)
+        const mig45 = await env.DB.prepare(
+          "SELECT name FROM d1_migrations WHERE name = '0045_tv_qr_self_checkin.sql' LIMIT 1"
+        ).first().catch(() => null);
+
+        if (!mig45) {
+          const gymCols = await env.DB.prepare("PRAGMA table_info(gyms)").all().catch(() => ({ results: [] }));
+          const gymColNames = new Set((gymCols.results || []).map(c => c.name));
+
+          if (!gymColNames.has("tv_self_checkin_enabled")) {
+            await env.DB.prepare("ALTER TABLE gyms ADD COLUMN tv_self_checkin_enabled INTEGER NOT NULL DEFAULT 0 CHECK(tv_self_checkin_enabled IN (0, 1))").run().catch(() => {});
+          }
+          if (!gymColNames.has("tv_verify_method")) {
+            await env.DB.prepare("ALTER TABLE gyms ADD COLUMN tv_verify_method TEXT NOT NULL DEFAULT 'gym_id_and_phone4' CHECK(tv_verify_method IN ('gym_id_and_phone4', 'gym_id_only', 'phone_only'))").run().catch(() => {});
+          }
+          if (!gymColNames.has("tv_qr_expiry_seconds")) {
+            await env.DB.prepare("ALTER TABLE gyms ADD COLUMN tv_qr_expiry_seconds INTEGER NOT NULL DEFAULT 60 CHECK(tv_qr_expiry_seconds IN (30, 60, 120))").run().catch(() => {});
+          }
+          if (!gymColNames.has("tv_once_per_day")) {
+            await env.DB.prepare("ALTER TABLE gyms ADD COLUMN tv_once_per_day INTEGER NOT NULL DEFAULT 1 CHECK(tv_once_per_day IN (0, 1))").run().catch(() => {});
+          }
+          if (!gymColNames.has("tv_display_secret")) {
+            await env.DB.prepare("ALTER TABLE gyms ADD COLUMN tv_display_secret TEXT").run().catch(() => {});
+          }
+          if (!gymColNames.has("tv_display_secret_created_at")) {
+            await env.DB.prepare("ALTER TABLE gyms ADD COLUMN tv_display_secret_created_at TEXT").run().catch(() => {});
+          }
+
+          await env.DB.prepare(`
+            CREATE TABLE IF NOT EXISTS tv_checkin_tokens (
+              token TEXT PRIMARY KEY,
+              gym_id TEXT NOT NULL REFERENCES gyms(id) ON DELETE CASCADE,
+              expires_at INTEGER NOT NULL,
+              used INTEGER NOT NULL DEFAULT 0 CHECK(used IN (0, 1)),
+              member_id TEXT REFERENCES members(id) ON DELETE SET NULL,
+              checked_in_at TEXT,
+              created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+            )
+          `).run().catch(() => {});
+
+          await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_tv_checkin_tokens_gym ON tv_checkin_tokens(gym_id, expires_at)").run().catch(() => {});
+          await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_tv_checkin_tokens_poll ON tv_checkin_tokens(token, gym_id, used)").run().catch(() => {});
+          await env.DB.prepare("INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0045_tv_qr_self_checkin.sql')").run().catch(() => {});
+        }
+
+        // 2. Check & apply 0046 (tv_checkin_lockouts table) independently so existing databases with 0045 still receive it
+        const mig46 = await env.DB.prepare(
+          "SELECT name FROM d1_migrations WHERE name = '0046_tv_checkin_lockouts.sql' LIMIT 1"
+        ).first().catch(() => null);
+
+        if (!mig46) {
+          await env.DB.prepare(`
+            CREATE TABLE IF NOT EXISTS tv_checkin_lockouts (
+              key TEXT PRIMARY KEY,
+              attempt_count INTEGER NOT NULL DEFAULT 1,
+              locked_until INTEGER NOT NULL DEFAULT 0,
+              updated_at INTEGER NOT NULL,
+              expires_at INTEGER NOT NULL
+            )
+          `).run().catch(() => {});
+
+          await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_tv_lockouts_expires ON tv_checkin_lockouts(expires_at)").run().catch(() => {});
+          await env.DB.prepare("INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0046_tv_checkin_lockouts.sql')").run().catch(() => {});
+        }
+
+        tvCheckinColumnsChecked = true;
+      } catch {
+        tvCheckinColumnsChecked = true;
+      }
+    })();
+  }
+  await tvCheckinInitPromise;
+}
+
+async function publicTvCheckinPage(request, env) {
+  await ensureTvCheckinColumns(env);
+  const url = new URL(request.url);
+  const key = url.searchParams.get("key");
+
+  let gym = null;
+  if (key) {
+    gym = await getGymByTvSecret(key, env);
+  } else {
+    // Check if gym owner is logged in
+    const sessionUser = await requireUser(request, env).catch(() => null);
+    if (sessionUser && sessionUser.gym_id) {
+      gym = await env.DB.prepare("SELECT * FROM gyms WHERE id = ? LIMIT 1").bind(sessionUser.gym_id).first().catch(() => null);
+    }
+  }
+
+  if (!gym) {
+    const html = renderTvDisplayHtml(null, "", "Access denied. A valid secret TV display key (?key=) or active gym owner session is required.");
+    return new Response(html, { status: 401, headers: { "content-type": "text/html; charset=utf-8", ...SECURITY_HEADERS } });
+  }
+
+  if (Number(gym.tv_self_checkin_enabled) !== 1) {
+    const html = renderTvDisplayHtml(gym, key || "", "Feature disabled by gym owner. Please enable 'QR Self Check-in (TV Mode)' in Settings.");
+    return new Response(html, { status: 403, headers: { "content-type": "text/html; charset=utf-8", ...SECURITY_HEADERS } });
+  }
+
+  const activeKey = key || "";
+  const html = renderTvDisplayHtml(gym, activeKey);
+  return new Response(html, {
+    status: 200,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store, no-cache, must-revalidate",
+      ...SECURITY_HEADERS,
+      "permissions-policy": "camera=(), microphone=(), geolocation=(self)"
+    }
+  });
+}
+
+async function publicPhoneCheckinPage(request, env) {
+  await ensureTvCheckinColumns(env);
+  const url = new URL(request.url);
+  const token = url.searchParams.get("t");
+  const gymId = url.searchParams.get("g");
+
+  const phoneHeaders = {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "no-store, no-cache, must-revalidate",
+    ...SECURITY_HEADERS,
+    "permissions-policy": "camera=(), microphone=(), geolocation=(self)"
+  };
+
+  if (!token) {
+    const html = renderPhoneCheckinHtml(null, null, "", "Invalid or missing check-in QR token.");
+    return new Response(html, { status: 400, headers: phoneHeaders });
+  }
+
+  const tokenRow = await env.DB.prepare(`
+    SELECT t.*, g.name AS gym_name, g.code_prefix, g.tv_self_checkin_enabled, g.tv_verify_method
+    FROM tv_checkin_tokens t
+    JOIN gyms g ON g.id = t.gym_id
+    WHERE t.token = ?
+    LIMIT 1
+  `).bind(token).first().catch(() => null);
+
+  if (!tokenRow) {
+    const html = renderPhoneCheckinHtml(null, null, token, "QR code expired or invalid. Please scan the current code on the TV screen.");
+    return new Response(html, { status: 400, headers: phoneHeaders });
+  }
+
+  const gym = {
+    id: tokenRow.gym_id,
+    name: tokenRow.gym_name,
+    code_prefix: tokenRow.code_prefix,
+    tv_self_checkin_enabled: tokenRow.tv_self_checkin_enabled,
+    tv_verify_method: tokenRow.tv_verify_method
+  };
+
+  if (Number(gym.tv_self_checkin_enabled) !== 1) {
+    const html = renderPhoneCheckinHtml(gym, null, token, "Feature disabled by gym owner.");
+    return new Response(html, { status: 403, headers: phoneHeaders });
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (tokenRow.expires_at <= nowSec) {
+    const html = renderPhoneCheckinHtml(gym, null, token, "QR code has expired. Please scan the fresh QR code currently displayed on the TV.");
+    return new Response(html, { status: 400, headers: phoneHeaders });
+  }
+
+  const html = renderPhoneCheckinHtml(gym, tokenRow, token);
+  return new Response(html, {
+    status: 200,
+    headers: phoneHeaders
+  });
 }
 
 // -------------------------------------------------------------
@@ -6293,7 +6512,10 @@ async function routeApi(request, env, requestId = "", ctx = null) {
     const apiKeyHeader = request.headers.get("x-api-key") || "";
     const isDeveloperApiKey = path.startsWith("/api/v1/") && (authHeader.startsWith("Bearer gl_") || Boolean(apiKeyHeader));
 
-    const isExempt = isCashfreeWebhook || isDeveloperApiKey;
+    // 3. Mobile Phone Self Check-In (public member check-in form)
+    const isSelfCheckin = path === "/api/self-checkin";
+
+    const isExempt = isCashfreeWebhook || isDeveloperApiKey || isSelfCheckin;
 
     if (!isExempt && !sameOrigin(request)) {
       return fail("Cross-site request forgery blocked.", 403);
@@ -6339,6 +6561,336 @@ async function routeApi(request, env, requestId = "", ctx = null) {
   // 1a-2. Tokenized QR Pass PNG Endpoint (Public / Email Client Accessible)
   if (path.startsWith("/api/qr-pass/image/") && method === "GET") {
     return await publicQrPassImage(request, env, path);
+  }
+
+  // 1a-3. TV Display — Next Rotating Token & QR Generation
+  if (path === "/api/tv/next-token" && method === "GET") {
+    await ensureTvCheckinColumns(env);
+    const key = url.searchParams.get("key");
+    if (!key) return fail("Missing TV display key", 401);
+
+    const gym = await getGymByTvSecret(key, env, "id, name, tv_self_checkin_enabled, tv_qr_expiry_seconds");
+    if (!gym) return fail("Invalid or expired TV display key", 401);
+
+    if (Number(gym.tv_self_checkin_enabled) !== 1) {
+      return fail("Feature disabled by gym owner", 403);
+    }
+
+    const token = "tok_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
+    const expirySeconds = Number(gym.tv_qr_expiry_seconds || 60);
+    const nowSec = Math.floor(Date.now() / 1000);
+    const expiresAt = nowSec + expirySeconds;
+
+    await env.DB.prepare(
+      "INSERT INTO tv_checkin_tokens (token, gym_id, expires_at, used) VALUES (?, ?, ?, 0)"
+    ).bind(token, gym.id, expiresAt).run();
+
+    const baseUrl = env.APP_URL || env.BASE_URL || env.PUBLIC_ORIGIN || url.origin;
+    const checkinUrl = `${baseUrl.replace(/\/+$/, "")}/checkin?g=${encodeURIComponent(gym.id)}&t=${encodeURIComponent(token)}`;
+    const qrBase64 = await generateQrBase64(checkinUrl, { scale: 8, margin: 2 }).catch(() => "");
+
+    return json({
+      ok: true,
+      token,
+      expirySeconds,
+      qrUrl: checkinUrl,
+      qrBase64
+    });
+  }
+
+  // 1a-4. TV Display — Live Polling for Check-in Feedback & Recent Attendance
+  if (path === "/api/tv/poll" && method === "GET") {
+    await ensureTvCheckinColumns(env);
+    const key = url.searchParams.get("key");
+    const token = url.searchParams.get("t");
+    if (!key) return fail("Missing TV display key", 401);
+
+    const gym = await getGymByTvSecret(key, env, "id, name, tv_self_checkin_enabled");
+    if (!gym) return fail("Invalid TV display key", 401);
+
+    if (Number(gym.tv_self_checkin_enabled) !== 1) {
+      return fail("Feature disabled by gym owner", 403);
+    }
+
+    const today = dateNow();
+    const recentRows = await env.DB.prepare(`
+      SELECT a.id, a.member_id, a.attended_on, a.created_at, m.full_name, m.member_number, m.member_code
+      FROM attendance a
+      JOIN members m ON m.id = a.member_id
+      WHERE a.gym_id = ? AND a.attended_on = ?
+      ORDER BY a.created_at DESC
+      LIMIT 10
+    `).bind(gym.id, today).all().catch(() => ({ results: [] }));
+    const recentCheckins = recentRows.results || [];
+
+    if (!token) {
+      return json({ ok: true, used: false, recentCheckins });
+    }
+
+    const tokenRow = await env.DB.prepare(`
+      SELECT t.*, m.full_name, m.member_number, m.member_code, p.name AS plan_name, m.end_date
+      FROM tv_checkin_tokens t
+      LEFT JOIN members m ON m.id = t.member_id
+      LEFT JOIN plans p ON p.id = m.plan_id
+      WHERE t.token = ? AND t.gym_id = ?
+      LIMIT 1
+    `).bind(token, gym.id).first().catch(() => null);
+
+    if (tokenRow && tokenRow.used === 1) {
+      return json({
+        ok: true,
+        used: true,
+        checkin: {
+          memberName: tokenRow.full_name || "Member",
+          memberCode: tokenRow.member_number || tokenRow.member_code || "",
+          planName: tokenRow.plan_name || "",
+          endDate: tokenRow.end_date || "",
+          checkedInAt: tokenRow.checked_in_at
+        },
+        recentCheckins
+      });
+    }
+
+    return json({ ok: true, used: false, recentCheckins });
+  }
+
+  // 1a-5. Member Phone Self Check-In Verification & Attendance Submission
+  if (path === "/api/self-checkin" && method === "POST") {
+    await ensureTvCheckinColumns(env);
+
+    let b = {};
+    try { b = await bodyJson(request); } catch { return fail("Invalid JSON payload", 400); }
+
+    // Every check-in strictly requires a currently valid, unexpired rotating QR token
+    const token = str(b.token, 64);
+    if (!token) {
+      return fail("QR code token is required.", 400);
+    }
+
+    const tokenRow = await env.DB.prepare(`
+      SELECT t.*, g.name AS gym_name, g.tv_self_checkin_enabled, g.tv_verify_method, g.tv_once_per_day, g.grace_days
+      FROM tv_checkin_tokens t
+      JOIN gyms g ON g.id = t.gym_id
+      WHERE t.token = ?
+      LIMIT 1
+    `).bind(token).first().catch(() => null);
+
+    if (!tokenRow) {
+      return fail("QR code expired or invalid.", 400);
+    }
+
+    const gymId = tokenRow.gym_id;
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (tokenRow.expires_at < nowSec) {
+      return fail("QR code expired: scan again.", 400);
+    }
+
+    const gym = {
+      id: tokenRow.gym_id,
+      name: tokenRow.gym_name,
+      tv_self_checkin_enabled: tokenRow.tv_self_checkin_enabled,
+      tv_verify_method: tokenRow.tv_verify_method,
+      tv_once_per_day: tokenRow.tv_once_per_day,
+      grace_days: tokenRow.grace_days
+    };
+
+    if (Number(gym.tv_self_checkin_enabled) !== 1) {
+      return fail("Feature disabled by gym owner.", 403);
+    }
+
+    // Member input parsing & tiered D1-backed lockout layers:
+    // 1. Overall per-IP throttle: tv_ip:<IP> (60 requests per 15 min across all IDs/gyms)
+    // 2. Per-IP + Gym ID cap on total failed attempts: tv_enum:<IP>:<gymId> (30 failed attempts per 15 min)
+    // 3. Per-IP + Gym ID + target member ID lockout: tv_lockout:<IP>:<gymId>:<targetMemberId> (5 failed attempts per 15 min)
+    const clientIp = getTrustedClientIp(request);
+    if (!clientIp) {
+      console.error(`[TV_CHECKIN_SECURITY] Request missing trusted CF-Connecting-IP header: path=${path}`);
+      return fail("Unable to determine client network. Please scan again via direct mobile connection.", 400);
+    }
+
+    const isLocal = isLocalOrTest(request);
+    const ipRateKey = `tv_ip:${clientIp}`;
+    const ipGymEnumKey = `tv_enum:${clientIp}:${gymId}`;
+
+    const memberCodeInput = str(b.memberCode || b.gymId || b.memberId || b.id, 50).trim();
+    const phoneLast4Input = str(b.phoneLast4 || b.last4, 10).trim();
+    const phoneInput = str(b.phone, 30).trim();
+    const numMatch = memberCodeInput.match(/\d+/);
+    const targetMemberIdentifier = numMatch ? numMatch[0].padStart(4, "0") : (memberCodeInput.toLowerCase() || phoneInput.replace(/\D/g, "") || "unknown");
+    const lockoutKey = `tv_lockout:${clientIp}:${gymId}:${targetMemberIdentifier}`;
+
+    let isRateLocked = false;
+    let isEnumLocked = false;
+    let isTargetLocked = false;
+
+    try {
+      isRateLocked = await isCheckinLockedOut(ipRateKey, env, isLocal);
+      isEnumLocked = await isCheckinLockedOut(ipGymEnumKey, env, isLocal);
+      isTargetLocked = await isCheckinLockedOut(lockoutKey, env, isLocal);
+    } catch (d1Err) {
+      console.error(`[TV_CHECKIN_SECURITY] D1 error during lockout verification: path=${path}`, d1Err);
+      return fail("Check-in service temporarily unavailable. Please try again shortly.", 500);
+    }
+
+    if (isRateLocked) {
+      return fail("Too many requests from this network. Please wait 15 minutes before trying again.", 429);
+    }
+    if (isEnumLocked) {
+      return fail("Too many failed attempts from this network. Please wait 15 minutes before trying again.", 429);
+    }
+    if (isTargetLocked) {
+      return fail("Temporary lockout due to repeated failed attempts. Please try again in 15 minutes.", 429);
+    }
+
+    const GENERIC_MATCH_ERROR = "Details did not match. Please check and try again.";
+
+    async function handleFailedAttempt() {
+      try {
+        const isMemberLocked = await recordFailedCheckinAttempt(lockoutKey, env, 5, undefined, isLocal);
+        const isEnumLocked = await recordFailedCheckinAttempt(ipGymEnumKey, env, 30, undefined, isLocal);
+        const isIpLocked = await recordFailedCheckinAttempt(ipRateKey, env, 60, undefined, isLocal);
+        if (isMemberLocked || isEnumLocked || isIpLocked) {
+          return fail("Temporary lockout due to repeated failed attempts. Please try again in 15 minutes.", 429);
+        }
+      } catch (d1Err) {
+        console.error(`[TV_CHECKIN_SECURITY] D1 error while recording failed attempt: path=${path}`, d1Err);
+        return fail("Check-in service temporarily unavailable. Please try again shortly.", 500);
+      }
+      return fail(GENERIC_MATCH_ERROR, 400);
+    }
+
+    // Member lookup
+    let member = null;
+    const verifyMethod = gym.tv_verify_method || "gym_id_and_phone4";
+
+    if (verifyMethod === "phone_only") {
+      if (!phoneInput) {
+        return await handleFailedAttempt();
+      }
+      const cleanPhone = phoneInput.replace(/\D/g, "");
+      const rows = await env.DB.prepare("SELECT * FROM members WHERE gym_id = ?").bind(gym.id).all().catch(() => ({ results: [] }));
+      member = (rows.results || []).find(m => {
+        const mDigits = (m.phone || "").replace(/\D/g, "");
+        return mDigits === cleanPhone || (cleanPhone.length >= 10 && mDigits.endsWith(cleanPhone.slice(-10)));
+      });
+      if (!member) {
+        // Timing side-channel mitigation: perform dummy phone check so execution path matches
+        const dummyDigits = "0000000000";
+        dummyDigits.endsWith(phoneInput.slice(-4));
+        return await handleFailedAttempt();
+      }
+    } else {
+      if (!memberCodeInput) {
+        return await handleFailedAttempt();
+      }
+      const numMatch = memberCodeInput.match(/\d+/);
+      const cleanDigits = numMatch ? numMatch[0].padStart(4, "0") : memberCodeInput;
+      const rawNumStr = String(parseInt(cleanDigits, 10) || "");
+
+      const memberRows = await env.DB.prepare(`
+        SELECT * FROM members
+        WHERE gym_id = ?
+          AND (
+            member_code = ?
+            OR UPPER(member_code) = ?
+            OR member_number = ?
+            OR member_number = ?
+            OR id = ?
+            OR legacy_id = ?
+          )
+        LIMIT 1
+      `).bind(gym.id, memberCodeInput, memberCodeInput.toUpperCase(), cleanDigits, rawNumStr, memberCodeInput, memberCodeInput).all().catch(() => ({ results: [] }));
+
+      member = memberRows.results?.[0];
+      if (!member) {
+        // Timing side-channel mitigation: perform dummy string check so execution duration matches phone validation branch
+        const dummyDigits = "0000000000";
+        dummyDigits.endsWith(phoneLast4Input || "0000");
+        return await handleFailedAttempt();
+      }
+
+      if (verifyMethod === "gym_id_and_phone4") {
+        const mPhoneDigits = (member.phone || "").replace(/\D/g, "");
+        if (!phoneLast4Input || !mPhoneDigits.endsWith(phoneLast4Input)) {
+          return await handleFailedAttempt();
+        }
+      }
+    }
+
+    // Reset member-specific failed attempts upon successful identification
+    await resetFailedCheckinAttempts(lockoutKey, env);
+
+    // Membership status validation (checked ONLY AFTER identity details fully matched)
+    const mStatus = String(member.status || "active").toLowerCase();
+    if (mStatus === "suspended" || mStatus === "inactive" || mStatus === "frozen") {
+      return fail("Membership suspended or inactive. Please contact front desk.", 403);
+    }
+
+    const todayStr = dateNow();
+    if (member.end_date) {
+      const graceDays = Number(gym.grace_days || 0);
+      const endDateVal = new Date(member.end_date + "T23:59:59Z");
+      const graceEndVal = new Date(endDateVal.getTime() + (graceDays * 86400 * 1000));
+      const todayVal = new Date(todayStr + "T00:00:00Z");
+      if (todayVal > graceEndVal) {
+        return fail("Membership expired. Please renew your membership.", 403);
+      }
+    }
+
+    // Once-per-day restriction
+    if (Number(gym.tv_once_per_day) === 1) {
+      const alreadyToday = await env.DB.prepare(
+        "SELECT id FROM attendance WHERE gym_id = ? AND member_id = ? AND attended_on = ? LIMIT 1"
+      ).bind(gym.id, member.id, todayStr).first().catch(() => null);
+      if (alreadyToday) {
+        return fail("You have already checked in today.", 409);
+      }
+    }
+
+    // 5-Minute Duplicate Window Prevention
+    const recentAtt = await env.DB.prepare(
+      "SELECT id, created_at, attended_on FROM attendance WHERE gym_id = ? AND member_id = ? ORDER BY created_at DESC LIMIT 1"
+    ).bind(gym.id, member.id).first().catch(() => null);
+
+    if (recentAtt && recentAtt.created_at) {
+      let createdStr = String(recentAtt.created_at);
+      if (!createdStr.endsWith("Z") && !createdStr.includes("+")) {
+        createdStr = createdStr.replace(" ", "T") + "Z";
+      }
+      const recentTime = new Date(createdStr).getTime();
+      const diffSec = Math.abs(Date.now() - recentTime) / 1000;
+      if (diffSec < 300) {
+        return fail("You have already checked in within the last 5 minutes.", 409);
+      }
+    }
+
+    // Record attendance
+    const attendanceId = `att_${crypto.randomUUID()}`;
+    const checkinTime = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false });
+    const nowIso = new Date().toISOString();
+    await env.DB.prepare(`
+      INSERT OR REPLACE INTO attendance (id, gym_id, member_id, attended_on, check_in_time, source, created_at)
+      VALUES (?, ?, ?, ?, ?, 'tv_kiosk', ?)
+    `).bind(attendanceId, gym.id, member.id, todayStr, checkinTime, nowIso).run();
+
+    await env.DB.prepare(
+      "UPDATE tv_checkin_tokens SET used = 1, member_id = ?, checked_in_at = ? WHERE token = ?"
+    ).bind(member.id, nowIso, tokenRow.token).run();
+
+    await resetFailedCheckinAttempts(lockoutKey, env);
+
+    return json({
+      ok: true,
+      message: `Checked in, welcome ${member.full_name}`,
+      memberName: member.full_name,
+      member: {
+        id: member.id,
+        fullName: member.full_name,
+        memberCode: member.member_number || member.member_code || "",
+        status: member.status
+      }
+    }, 201);
   }
 
   // 1b. Location-Based Pricing Info (Detects country, formats with Intl.NumberFormat)
@@ -14347,6 +14899,99 @@ body{
     return fail("Method not allowed.", 405);
   }
 
+  // 27a-2b. QR Self Check-in (TV Mode) Settings & Display Key Management (Owner only)
+  if (path === "/api/settings/tv-checkin") {
+    await ensureTvCheckinColumns(env);
+    if (!isOwnerRole(user)) {
+      return fail("Permission denied. Owner access required.", 403);
+    }
+
+    const baseUrl = env.APP_URL || env.BASE_URL || env.PUBLIC_ORIGIN || url.origin;
+
+    if (method === "GET") {
+      let gym = await env.DB.prepare(
+        "SELECT tv_self_checkin_enabled, tv_verify_method, tv_qr_expiry_seconds, tv_once_per_day, tv_display_secret FROM gyms WHERE id = ?"
+      ).bind(user.gym_id).first().catch(() => null);
+
+      let secret = gym?.tv_display_secret;
+      let rawSecret = null;
+      let justGenerated = false;
+
+      // If no key exists yet, generate one for the first time
+      if (!secret) {
+        rawSecret = `tv_sec_${crypto.randomUUID().replace(/-/g, "")}`;
+        const secretHash = await sha256Hex(rawSecret);
+        await env.DB.prepare("UPDATE gyms SET tv_display_secret = ?, tv_display_secret_created_at = datetime('now') WHERE id = ?").bind(secretHash, user.gym_id).run();
+        justGenerated = true;
+      }
+
+      return json({
+        ok: true,
+        settings: {
+          tvSelfCheckinEnabled: Number(gym?.tv_self_checkin_enabled || 0),
+          tvVerifyMethod: gym?.tv_verify_method || "gym_id_and_phone4",
+          tvQrExpirySeconds: Number(gym?.tv_qr_expiry_seconds || 60),
+          tvOncePerDay: Number(gym?.tv_once_per_day || 1)
+        },
+        hasKey: Boolean(secret || justGenerated),
+        tvDisplaySecret: justGenerated ? rawSecret : null,
+        tvDisplaySecretMasked: "tv_sec_••••••••••••••••••••••••••••••••",
+        tvDisplayUrl: justGenerated ? `${baseUrl.replace(/\/+$/, "")}/kiosk?key=${rawSecret}` : null,
+        shownOnce: justGenerated
+      });
+    }
+
+    if (method === "PUT" || method === "POST") {
+      let b = {};
+      try { b = await bodyJson(request); } catch { return fail("Invalid JSON payload", 400); }
+
+      const enabled = (b.tvSelfCheckinEnabled === 1 || b.tvSelfCheckinEnabled === true || b.tvSelfCheckinEnabled === "1") ? 1 : 0;
+      const verifyMethod = (b.tvVerifyMethod === "gym_id_only" || b.tvVerifyMethod === "phone_only") ? b.tvVerifyMethod : "gym_id_and_phone4";
+      const qrExpiry = [30, 60, 120].includes(Number(b.tvQrExpirySeconds)) ? Number(b.tvQrExpirySeconds) : 60;
+      const oncePerDay = (b.tvOncePerDay === 0 || b.tvOncePerDay === false || b.tvOncePerDay === "0") ? 0 : 1;
+
+      await env.DB.prepare(`
+        UPDATE gyms
+        SET tv_self_checkin_enabled = ?,
+            tv_verify_method = ?,
+            tv_qr_expiry_seconds = ?,
+            tv_once_per_day = ?
+        WHERE id = ?
+      `).bind(enabled, verifyMethod, qrExpiry, oncePerDay, user.gym_id).run();
+
+      return json({
+        ok: true,
+        settings: {
+          tvSelfCheckinEnabled: enabled,
+          tvVerifyMethod: verifyMethod,
+          tvQrExpirySeconds: qrExpiry,
+          tvOncePerDay: oncePerDay
+        }
+      });
+    }
+  }
+
+  if (path === "/api/settings/tv-checkin/regenerate-key" && method === "POST") {
+    await ensureTvCheckinColumns(env);
+    if (!isOwnerRole(user)) {
+      return fail("Permission denied. Owner access required.", 403);
+    }
+
+    const newSecret = `tv_sec_${crypto.randomUUID().replace(/-/g, "")}`;
+    const newSecretHash = await sha256Hex(newSecret);
+    await env.DB.prepare("UPDATE gyms SET tv_display_secret = ?, tv_display_secret_created_at = datetime('now') WHERE id = ?").bind(newSecretHash, user.gym_id).run();
+
+    const baseUrl = env.APP_URL || env.BASE_URL || env.PUBLIC_ORIGIN || url.origin;
+    const tvDisplayUrl = `${baseUrl.replace(/\/+$/, "")}/kiosk?key=${newSecret}`;
+
+    return json({
+      ok: true,
+      tvDisplaySecret: newSecret,
+      tvDisplayUrl,
+      shownOnce: true
+    });
+  }
+
   // 27a-3. Member Pass Resend & Token Rotation (Owner & Receptionist)
   const passResendMatch = path.match(/^\/api\/members\/([a-f0-9-]{36})\/pass\/rotate-and-send$/i);
   if (passResendMatch && method === "POST") {
@@ -16636,7 +17281,8 @@ export default {
       try {
         const response = await routeApi(request, env, requestId, ctx);
         const tTotal = Math.round((performance.now() - tStart) * 100) / 100;
-        console.log(`[API_TIMING] ${request.method} ${url.pathname}${url.search} total=${tTotal}ms`);
+        const sanitizedSearch = url.search ? url.search.replace(/([?&](?:key|secret|token|t)=)[^&]+/gi, "$1[REDACTED]") : "";
+        console.log(`[API_TIMING] ${request.method} ${url.pathname}${sanitizedSearch} total=${tTotal}ms`);
         if (response && response.headers) {
           const newHeaders = new Headers(response.headers);
           if (!newHeaders.has("X-Request-Id")) newHeaders.set("X-Request-Id", requestId);
@@ -16658,6 +17304,22 @@ export default {
         console.error(`[API][${requestId}] Unhandled exception at ${request.method} ${url.pathname} (src/index.js:fetch):`, error?.message || "unknown", error?.stack);
         const detail = isLocalOrTest(request) ? (error?.message || String(error)) : "An unexpected server error occurred. Please try again.";
         return fail(detail, 500, { requestId });
+      }
+    }
+
+    if (url.pathname === "/kiosk" || url.pathname === "/kiosk/" || url.pathname === "/tv/checkin" || url.pathname === "/tv/checkin/") {
+      try { return await publicTvCheckinPage(request, env); }
+      catch (error) {
+        console.error("Error rendering TV kiosk page:", error);
+        return new Response("TV kiosk temporarily unavailable.", { status: 500, headers: { "cache-control": "no-store", ...SECURITY_HEADERS } });
+      }
+    }
+
+    if (url.pathname === "/checkin" || url.pathname === "/checkin/") {
+      try { return await publicPhoneCheckinPage(request, env); }
+      catch (error) {
+        console.error("Error rendering phone check-in page:", error);
+        return new Response("Check-in temporarily unavailable.", { status: 500, headers: { "cache-control": "no-store", ...SECURITY_HEADERS } });
       }
     }
 
@@ -17056,9 +17718,16 @@ export {
   publicQrPassImage,
   publicAttendanceCheckin,
   publicMemberPortal,
+  publicTvCheckinPage,
+  publicPhoneCheckinPage,
   sendMemberPassEmail,
   ensureCheckinModeColumns,
+  ensureTvCheckinColumns,
   _resetCheckinModeCache,
+  _resetTvCheckinCache,
+  _resetTvLockouts,
   autoCheckoutStaleVisits,
-  dateNow
+  dateNow,
+  isLocalOrTest,
+  getTrustedClientIp
 };

@@ -4220,46 +4220,9 @@ let isProcessingScan = false;
 let showManualFallbackInAutoMode = false;
 
 async function startPassScanner() {
-  const video = $("#attendance-scanner-video");
-  const statusOverlay = $("#scanner-camera-status");
-  const statusText = $("#scanner-status-text");
-  if (!video) return;
-
-  if (scannerStream) {
-    stopPassScanner();
-  }
-
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    if (statusOverlay) {
-      statusOverlay.style.display = "flex";
-      if (statusText) statusText.textContent = "Camera access is not supported on this browser/device.";
-    }
-    return;
-  }
-
-  try {
-    if (statusOverlay) {
-      statusOverlay.style.display = "none";
-    }
-    scannerStream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: { ideal: scannerFacingMode },
-        width: { ideal: 1280 },
-        height: { ideal: 720 }
-      },
-      audio: false
-    });
-    video.srcObject = scannerStream;
-    await video.play().catch(() => {});
-    scannerActive = true;
-    startScanLoop();
-  } catch (err) {
-    scannerActive = false;
-    if (statusOverlay) {
-      statusOverlay.style.display = "flex";
-      if (statusText) statusText.textContent = "Camera access denied or unavailable. USB barcode reader or manual entry is ready.";
-    }
-  }
+  // Pass scanning is handled via the TV Kiosk Screen (/kiosk) displaying a rotating QR code
+  // which members scan with their phone camera, or via USB barcode scanner.
+  scannerActive = false;
 }
 
 function stopPassScanner() {
@@ -4268,69 +4231,10 @@ function stopPassScanner() {
     cancelAnimationFrame(scannerAnimFrame);
     scannerAnimFrame = null;
   }
-  if (scannerStream) {
-    try {
-      scannerStream.getTracks().forEach(t => t.stop());
-    } catch {}
-    scannerStream = null;
-  }
-  const video = $("#attendance-scanner-video");
-  if (video) video.srcObject = null;
 }
 
 function startScanLoop() {
-  const video = $("#attendance-scanner-video");
-  const canvas = $("#attendance-scanner-canvas") || document.createElement("canvas");
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-
-  let barcodeDetector = null;
-  if ("BarcodeDetector" in window) {
-    try {
-      barcodeDetector = new window.BarcodeDetector({ formats: ["qr_code", "code_128", "code_39", "ean_13"] });
-    } catch {}
-  }
-
-  async function tick() {
-    if (!scannerActive || !video || video.readyState < 2) {
-      if (scannerActive) scannerAnimFrame = requestAnimationFrame(tick);
-      return;
-    }
-
-    const now = Date.now();
-    if (now >= scanCooldownUntil && !isProcessingScan) {
-      try {
-        if (barcodeDetector) {
-          const codes = await barcodeDetector.detect(video);
-          if (codes && codes.length > 0 && codes[0].rawValue) {
-            handleScannedCode(codes[0].rawValue.trim());
-          }
-        } else if (typeof window.jsQR === "function") {
-          const vw = video.videoWidth;
-          const vh = video.videoHeight;
-          if (vw && vh) {
-            if (canvas.width !== vw || canvas.height !== vh) {
-              canvas.width = vw;
-              canvas.height = vh;
-            }
-            ctx.drawImage(video, 0, 0, vw, vh);
-            const imgData = ctx.getImageData(0, 0, vw, vh);
-            const qr = window.jsQR(imgData.data, vw, vh, { inversionAttempts: "dontInvert" });
-            if (qr && qr.data) {
-              handleScannedCode(qr.data.trim());
-            }
-          }
-        }
-      } catch (err) {
-        // Continue scanning next frame
-      }
-    }
-
-    if (scannerActive) {
-      scannerAnimFrame = requestAnimationFrame(tick);
-    }
-  }
-
-  scannerAnimFrame = requestAnimationFrame(tick);
+  // No camera scanning loop
 }
 
 async function handleScannedCode(code) {
@@ -4521,20 +4425,19 @@ async function handleScannedCode(code) {
 function initPassScannerUI() {
   if (state.user?.checkinMode !== "qr_auto") return;
 
-  const btnFlip = $("#btn-toggle-camera-facing");
-  if (btnFlip) {
-    btnFlip.onclick = async () => {
-      scannerFacingMode = scannerFacingMode === "environment" ? "user" : "environment";
-      await startPassScanner();
-    };
-  }
-
-  const btnRestart = $("#btn-restart-camera");
-  if (btnRestart) {
-    btnRestart.onclick = async () => {
-      await startPassScanner();
-    };
-  }
+  const copyBtns = [$("#btn-copy-kiosk-link"), $("#btn-copy-kiosk-url-card")];
+  copyBtns.forEach(btn => {
+    if (btn) {
+      btn.onclick = () => {
+        const url = `${window.location.origin}/kiosk`;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(() => toast("TV Kiosk URL copied! ✓"));
+        } else {
+          toast("TV Kiosk URL: " + url);
+        }
+      };
+    }
+  });
 
   const btnToggleManual = $("#btn-toggle-manual-input");
   if (btnToggleManual) {
@@ -4578,8 +4481,6 @@ function initPassScannerUI() {
       await handleScannedCode(val);
     };
   }
-
-  startPassScanner();
 }
 
 function attendanceSection() {
@@ -4590,20 +4491,21 @@ function attendanceSection() {
 
   return `
     ${isQrAuto ? `
-    <!-- QR Auto Mode: Primary Pass Scanner Screen -->
+    <!-- QR Auto Mode: TV Kiosk & USB Scanner Screen -->
     <section class="attendance-hero-panel" id="attendance-scanner-panel" style="margin-top:20px">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
         <div>
           <div style="display:flex;align-items:center;gap:8px">
-            <h3 style="margin:0;letter-spacing:-0.01em">Live Pass Scanner (QR & Barcode)</h3>
+            <h3 style="margin:0;letter-spacing:-0.01em">Self Check-In (TV Kiosk & Barcode)</h3>
             <span class="badge" style="background:rgba(16,185,129,0.15);color:var(--green);border-color:var(--green)">Auto Mode</span>
           </div>
-          <p class="muted" style="font-size:12px;margin:2px 0 0">Continuous auto check-in/out. Scan member QR pass or barcode with camera or USB reader.</p>
+          <p class="muted" style="font-size:12px;margin:2px 0 0">TV screen displays a dynamic rotating QR code for members to scan with their phones. No camera permission needed.</p>
         </div>
         <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-camera-facing" title="Switch between rear and front camera">Flip Camera 🔄</button>
+          <a href="/kiosk" target="_blank" class="btn btn-primary btn-sm" id="btn-launch-kiosk" title="Open TV Kiosk Screen">Open TV Kiosk 📺</a>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-kiosk-link" title="Copy TV Kiosk link">Copy TV Link 📋</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-manual-input">Show Manual Form ⌨</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-scanner-setup-help" title="Hardware setup guide & camera checks">Setup Help ⚙</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-scanner-setup-help" title="Hardware setup guide & kiosk settings">Setup Help ⚙</button>
           <button type="button" class="btn btn-ghost btn-sm" data-action="export-attendance-csv" title="Export attendance view to CSV">Export CSV ↗</button>
           <button type="button" class="btn btn-ghost btn-sm" data-action="view-attendance-audit" title="View attendance audit trail">Audit Log 📋</button>
         </div>
@@ -4621,31 +4523,23 @@ function attendanceSection() {
         </div>
       </div>
 
-      <!-- Scanner Grid: Camera Viewport + Result Card -->
+      <!-- TV Kiosk Hero Card + USB Barcode Result Card -->
       <div class="scanner-grid" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start">
-        <div class="scanner-viewport-wrap" style="position:relative;background:#030504;border:2px solid #23352b;border-radius:16px;overflow:hidden;min-height:280px;display:flex;align-items:center;justify-content:center">
-          <video id="attendance-scanner-video" playsinline muted autoplay style="width:100%;height:100%;min-height:280px;max-height:380px;object-fit:cover"></video>
-          <canvas id="attendance-scanner-canvas" style="display:none"></canvas>
-          
-          <!-- Viewfinder Overlay -->
-          <div class="scanner-viewfinder" style="position:absolute;width:200px;height:200px;border:2px dashed #8dfa04;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,0.5);pointer-events:none;display:flex;align-items:center;justify-content:center">
-            <span style="font-size:11px;font-weight:700;color:#8dfa04;letter-spacing:1px;background:rgba(0,0,0,0.7);padding:4px 8px;border-radius:4px">SCAN PASS</span>
-          </div>
-
-          <!-- Camera Status Overlay / Fallback Message -->
-          <div id="scanner-camera-status" style="display:none;position:absolute;inset:0;background:rgba(16,22,19,0.95);padding:24px;text-align:center;color:#eef2ee;flex-direction:column;align-items:center;justify-content:center;gap:10px">
-            <div style="font-size:32px">📷</div>
-            <div id="scanner-status-text" style="font-weight:600">Starting camera…</div>
-            <div class="muted" style="font-size:12px;max-width:320px">Point your rear camera at the member's QR pass or use a USB barcode scanner.</div>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-restart-camera" style="margin-top:6px">Start Camera</button>
+        <div class="scanner-viewport-wrap" style="position:relative;background:#0d1410;border:2px solid #23352b;border-radius:16px;overflow:hidden;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
+          <div style="font-size:42px;margin-bottom:8px">📺</div>
+          <h4 style="margin:0 0 6px;color:#eef2ee;font-size:18px">TV Display Kiosk</h4>
+          <p class="muted" style="font-size:13px;max-width:320px;margin:0 0 16px">Open <code>/kiosk</code> on your reception TV or front-desk display to show the live rotating QR code.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+            <a href="/kiosk" target="_blank" class="btn btn-primary btn-sm" style="font-weight:700">Launch Kiosk Screen ↗</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-kiosk-url-card">Copy Link 📋</button>
           </div>
         </div>
 
         <!-- Live Result / Status Feedback Card -->
-        <div id="scanner-result-card" style="background:#101613;border:2px solid #1f2924;border-radius:16px;padding:22px;min-height:280px;display:flex;flex-direction:column;justify-content:center;text-align:center;transition:all 0.3s ease">
-          <div style="font-size:48px;margin-bottom:12px">⚡</div>
-          <h3 style="margin:0 0 8px;font-size:20px;color:#8dfa04">Scanner Ready</h3>
-          <p class="muted" style="font-size:13px;margin:0">Hold member QR pass or barcode in front of the camera, or scan via USB reader.</p>
+        <div id="scanner-result-card" style="background:#101613;border:2px solid #1f2924;border-radius:16px;padding:22px;min-height:240px;display:flex;flex-direction:column;justify-content:center;text-align:center;transition:all 0.3s ease">
+          <div style="font-size:44px;margin-bottom:10px">⚡</div>
+          <h3 style="margin:0 0 8px;font-size:18px;color:#8dfa04">Front Desk & USB Reader Ready</h3>
+          <p class="muted" style="font-size:13px;margin:0">Members scan the TV QR with their phone camera to check in. USB barcode scanners or manual Gym ID entry can also be submitted below.</p>
         </div>
       </div>
 
@@ -8815,22 +8709,16 @@ function scannerSetupSection() {
 
       <!-- Two-Column Hardware Checks (Camera Permission & USB Scanner Check) -->
       <div class="scanner-grid-two">
-        <!-- Check 1: Camera Permission -->
+        <!-- Check 1: TV Kiosk Screen -->
         <div class="scanner-card">
           <div class="scanner-card-header">
-            <span class="scanner-card-title">📹 Camera Permission Check</span>
-            <span id="camera-perm-badge" class="badge">Checking...</span>
+            <span class="scanner-card-title">📺 TV Kiosk Screen</span>
+            <span id="camera-perm-badge" class="badge" style="background:rgba(16,185,129,0.2);color:#10b981;border-color:#10b981">Ready ✓</span>
           </div>
-          <p class="muted" style="font-size:12px;margin:0 0 12px">Verifies that this browser is permitted to access the camera hardware for pass scanning.</p>
+          <p class="muted" style="font-size:12px;margin:0 0 12px">Dedicated screen for your Android TV or reception display. Displays a dynamic rotating QR code for members to scan with their phone camera.</p>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-check-camera-perm">Check Camera Access 🔄</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-camera-help">How to allow camera ▾</button>
-          </div>
-          <div id="camera-perm-help" style="display:none;margin-top:12px;padding:12px;background:var(--surface-1);border-radius:8px;font-size:12px;line-height:1.5;color:var(--muted)">
-            <strong style="color:var(--text);display:block;margin-bottom:6px">How to unblock camera access:</strong>
-            • <strong>Chrome / Edge:</strong> Click the padlock / settings icon next to <code>https://...</code> in the address bar → <em>Camera</em> → Select <em>Allow</em> → Reload page.<br>
-            • <strong>Safari (iOS):</strong> Settings → Safari → Camera → Set to <em>Allow</em>.<br>
-            • <strong>Permissions Blocked:</strong> If you previously clicked "Block", click the crossed camera icon in the URL bar to reset permission.
+            <a href="/kiosk" target="_blank" class="btn btn-primary btn-sm" id="btn-open-tv-kiosk">Open TV Kiosk ↗</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-tv-kiosk-url">Copy Kiosk Link 📋</button>
           </div>
         </div>
 
@@ -8970,62 +8858,18 @@ function scannerSetupSection() {
   `;
 }
 
-function updateCameraPermBadge(permState) {
+function updateCameraPermBadge() {
   const badge = document.getElementById("camera-perm-badge");
-  const help = document.getElementById("camera-perm-help");
   if (!badge) return;
-
-  if (permState === "granted") {
-    badge.className = "badge";
-    badge.style.background = "rgba(16,185,129,0.2)";
-    badge.style.color = "#10b981";
-    badge.style.borderColor = "#10b981";
-    badge.textContent = "Allowed ✓";
-    if (help) help.style.display = "none";
-  } else if (permState === "denied") {
-    badge.className = "badge";
-    badge.style.background = "rgba(239,68,68,0.2)";
-    badge.style.color = "#ef4444";
-    badge.style.borderColor = "#ef4444";
-    badge.textContent = "Blocked ✕";
-    if (help) help.style.display = "block";
-  } else {
-    badge.className = "badge";
-    badge.style.background = "rgba(245,158,11,0.2)";
-    badge.style.color = "#f59e0b";
-    badge.style.borderColor = "#f59e0b";
-    badge.textContent = "Ask on First Use";
-  }
+  badge.className = "badge";
+  badge.style.background = "rgba(16,185,129,0.2)";
+  badge.style.color = "#10b981";
+  badge.style.borderColor = "#10b981";
+  badge.textContent = "Ready ✓";
 }
 
 async function checkScannerCameraPermission() {
-  const badge = document.getElementById("camera-perm-badge");
-  if (!badge) return;
-
-  if (navigator.permissions && navigator.permissions.query) {
-    try {
-      const res = await navigator.permissions.query({ name: "camera" });
-      updateCameraPermBadge(res.state);
-      res.onchange = () => updateCameraPermBadge(res.state);
-      return;
-    } catch (e) {
-      // Fallback below
-    }
-  }
-
-  if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-    badge.className = "badge";
-    badge.style.background = "rgba(239,68,68,0.2)";
-    badge.style.color = "#ef4444";
-    badge.style.borderColor = "#ef4444";
-    badge.textContent = "HTTPS Required ✕";
-  } else {
-    badge.className = "badge";
-    badge.style.background = "rgba(245,158,11,0.2)";
-    badge.style.color = "#f59e0b";
-    badge.style.borderColor = "#f59e0b";
-    badge.textContent = "Ask on First Use";
-  }
+  updateCameraPermBadge();
 }
 
 function initScannerDeviceTabs() {
@@ -9326,35 +9170,14 @@ function initScannerSetupUI() {
   initScannerTestScanForm();
   updateScannerChecklist();
 
-  const toggleHelpBtn = document.getElementById("btn-toggle-camera-help");
-  const helpEl = document.getElementById("camera-perm-help");
-  if (toggleHelpBtn && helpEl) {
-    toggleHelpBtn.onclick = () => {
-      const isVisible = helpEl.style.display !== "none";
-      helpEl.style.display = isVisible ? "none" : "block";
-      toggleHelpBtn.textContent = isVisible ? "How to allow camera ▾" : "Hide help ▴";
-    };
-  }
-
-  const checkCamBtn = document.getElementById("btn-check-camera-perm");
-  if (checkCamBtn) {
-    checkCamBtn.onclick = async () => {
-      checkCamBtn.disabled = true;
-      checkCamBtn.textContent = "Checking...";
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error("Camera API not supported or insecure origin.");
-        }
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        stream.getTracks().forEach(t => t.stop());
-        updateCameraPermBadge("granted");
-        toast("Camera access verified successfully! ✓");
-      } catch (err) {
-        updateCameraPermBadge("denied");
-        toast("Camera access blocked: " + err.message, true);
-      } finally {
-        checkCamBtn.disabled = false;
-        checkCamBtn.textContent = "Check Camera Access 🔄";
+  const copyKioskBtn = document.getElementById("btn-copy-tv-kiosk-url");
+  if (copyKioskBtn) {
+    copyKioskBtn.onclick = () => {
+      const url = `${window.location.origin}/kiosk`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => toast("TV Kiosk URL copied! ✓"));
+      } else {
+        toast("TV Kiosk URL: " + url);
       }
     };
   }
@@ -9365,20 +9188,25 @@ function tvCheckinSettingsSection() {
   const verifyMethod = state.user?.tvVerifyMethod || "gym_id_and_phone4";
   const expiry = Number(state.user?.tvQrExpirySeconds || 60);
   const oncePerDay = state.user?.tvOncePerDay !== undefined ? Number(state.user.tvOncePerDay) === 1 : true;
-  const rememberMember = state.user?.tvRememberMember !== undefined ? Number(state.user.tvRememberMember) === 1 : true;
-  const tvSecret = state.user?.tvDisplaySecret || "";
-  const origin = window.location.origin;
-  const tvUrl = tvSecret ? `${origin}/tv/checkin?key=${tvSecret}` : "";
+  const tvUrl = state.user?.tvDisplayUrl || "";
 
-  // Trigger background fetch if TV secret not populated in current session
-  if (state.user && state.user.role !== "super_admin" && !state.user.tvDisplaySecret) {
+  // Trigger background fetch if TV settings not yet loaded in current session
+  if (state.user && state.user.role !== "super_admin" && !state.user._tvSettingsLoaded) {
+    state.user._tvSettingsLoaded = true;
     api("/api/settings/tv-checkin").then(res => {
       if (res?.settings) {
         Object.assign(state.user, res.settings);
-        const urlInput = document.getElementById("tv-display-url-input");
-        if (urlInput && res.settings.tvDisplayUrl) urlInput.value = res.settings.tvDisplayUrl;
-        const openBtn = document.getElementById("btn-open-tv-display");
-        if (openBtn && res.settings.tvDisplayUrl) openBtn.href = res.settings.tvDisplayUrl;
+        if (res.tvDisplayUrl) {
+          state.user.tvDisplayUrl = res.tvDisplayUrl;
+          const urlInput = document.getElementById("tv-display-url-input");
+          if (urlInput) urlInput.value = res.tvDisplayUrl;
+          const openBtn = document.getElementById("btn-open-tv-display");
+          if (openBtn) {
+            openBtn.href = res.tvDisplayUrl;
+            openBtn.style.pointerEvents = "auto";
+            openBtn.style.opacity = "1";
+          }
+        }
       }
     }).catch(() => {});
   }
@@ -9420,15 +9248,15 @@ function tvCheckinSettingsSection() {
               <label for="tv-verify-method" style="font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--muted);text-transform:uppercase">
                 ${t("tv.verify_method_label", "Member Verification Method")}
               </label>
-              <select name="tvVerifyMethod" id="tv-verify-method" class="input" style="width:100%;max-width:440px" ${state.user?.role === 'receptionist' ? 'disabled' : ''}>
+              <select name="tvVerifyMethod" id="tv-verify-method" class="input" style="width:100%;max-width:520px" ${state.user?.role === 'receptionist' ? 'disabled' : ''}>
                 <option value="gym_id_and_phone4" ${verifyMethod === 'gym_id_and_phone4' ? 'selected' : ''}>
-                  ${t("tv.verify_method_id_phone4", "Gym ID + Last 4 digits of phone (Recommended)")}
+                  ${t("tv.verify_method_id_phone4", "Gym ID + Last 4 digits of phone (Recommended — Most Secure)")}
                 </option>
                 <option value="gym_id_only" ${verifyMethod === 'gym_id_only' ? 'selected' : ''}>
-                  ${t("tv.verify_method_id_only", "Gym ID only")}
+                  ${t("tv.verify_method_id_only", "Gym ID only (⚠️ Less secure — susceptible to ID guessing)")}
                 </option>
                 <option value="phone_only" ${verifyMethod === 'phone_only' ? 'selected' : ''}>
-                  ${t("tv.verify_method_phone_only", "Phone number only")}
+                  ${t("tv.verify_method_phone_only", "Phone number only (⚠️ Less secure — anyone knowing member phone can check in)")}
                 </option>
               </select>
               <span class="muted" style="font-size:12px;margin-top:4px;display:block">
@@ -9447,7 +9275,7 @@ function tvCheckinSettingsSection() {
                 <option value="120" ${expiry === 120 ? 'selected' : ''}>120 seconds (2 minutes)</option>
               </select>
               <span class="muted" style="font-size:12px;margin-top:4px;display:block">
-                ${t("tv.qr_expiry_hint", "Each QR code is cryptographically single-use and auto-refreshes on the TV.")}
+                ${t("tv.qr_expiry_hint", "Each QR code auto-refreshes periodically on the TV.")}
               </span>
             </div>
 
@@ -9458,14 +9286,6 @@ function tvCheckinSettingsSection() {
                 <div class="settings-choice-content">
                   <strong class="settings-choice-title">${t("tv.once_per_day_title", "Allow check-in only once per day")}</strong>
                   <span class="settings-choice-desc">${t("tv.once_per_day_desc", "Restricts members from checking in multiple times on the same calendar day.")}</span>
-                </div>
-              </label>
-
-              <label class="settings-choice-card ${rememberMember ? 'is-selected' : ''}" style="cursor:pointer">
-                <input type="checkbox" name="tvRememberMember" id="tv-remember-member" ${rememberMember ? 'checked' : ''} ${state.user?.role === 'receptionist' ? 'disabled' : ''}>
-                <div class="settings-choice-content">
-                  <strong class="settings-choice-title">${t("tv.remember_member_title", "Remember member on this phone (1-tap check-in)")}</strong>
-                  <span class="settings-choice-desc">${t("tv.remember_member_desc", "Stores an HMAC-signed cryptographic identity token in the member's mobile browser for rapid 1-tap check-ins on future visits.")}</span>
                 </div>
               </label>
             </div>
@@ -9483,14 +9303,14 @@ function tvCheckinSettingsSection() {
                 ` : ''}
               </div>
               <p class="muted" style="font-size:12px;margin:0 0 10px">
-                ${t("tv.display_link_desc", "Open this URL on your Android TV browser (or Fully Kiosk Browser) at the front desk. No login credentials are required on the TV.")}
+                ${t("tv.display_link_desc", "Open this URL on your Android TV browser (or Fully Kiosk Browser) at the front desk. For security, display keys are stored as cryptographic hashes and shown only once when generated or regenerated.")}
               </p>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <input type="text" id="tv-display-url-input" class="input" readonly value="${tvUrl}" style="flex:1;min-width:240px;font-family:monospace;font-size:12px;background:#080b0a">
+                <input type="text" id="tv-display-url-input" class="input" readonly value="${tvUrl || (isEnabled ? '(Display key hashed for security. Click Regenerate Link to issue a fresh URL)' : '(Enable feature and save to generate TV link)')}" style="flex:1;min-width:240px;font-family:monospace;font-size:12px;background:#080b0a">
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-tv-link" style="white-space:nowrap">
                   📋 ${t("common.copy", "Copy Link")}
                 </button>
-                <a href="${tvUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" id="btn-open-tv-display" style="white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:4px">
+                <a href="${tvUrl || '#'}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" id="btn-open-tv-display" style="white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:4px;${tvUrl ? '' : 'pointer-events:none;opacity:0.5'}">
                   📺 ${t("tv.btn_preview", "Open TV Screen")}
                 </a>
               </div>
@@ -17314,6 +17134,10 @@ document.addEventListener("click", async e => {
     e.preventDefault();
     const urlInput = document.getElementById("tv-display-url-input");
     if (urlInput && urlInput.value) {
+      if (!urlInput.value.startsWith("http")) {
+        toast("Secret key is hashed in database. Click 'Revoke & Regenerate Link' to issue a new live URL.", true);
+        return;
+      }
       try {
         await navigator.clipboard.writeText(urlInput.value);
         const originalText = copyTvBtn.textContent;
@@ -17342,9 +17166,15 @@ document.addEventListener("click", async e => {
         const urlInput = document.getElementById("tv-display-url-input");
         if (urlInput) urlInput.value = res.tvDisplayUrl;
         const openLink = document.getElementById("btn-open-tv-display");
-        if (openLink) openLink.href = res.tvDisplayUrl;
-        if (state.user) state.user.tvDisplaySecret = res.tvDisplaySecret;
-        toast(res.message || "TV Display Link regenerated successfully!");
+        if (openLink) {
+          openLink.href = res.tvDisplayUrl;
+          openLink.style.pointerEvents = "auto";
+          openLink.style.opacity = "1";
+        }
+        if (state.user) {
+          state.user.tvDisplayUrl = res.tvDisplayUrl;
+        }
+        toast("New TV link generated! Please copy it now as secret keys are hashed in the database.");
       }
     } catch (err) {
       toast(err.message || "Failed to regenerate TV link.", true);
@@ -19315,7 +19145,6 @@ document.addEventListener("submit", async e => {
     const verifyMethod = f.elements.tvVerifyMethod?.value || "gym_id_and_phone4";
     const expirySeconds = Number(f.elements.tvQrExpirySeconds?.value || 60);
     const oncePerDay = f.elements.tvOncePerDay?.checked ? 1 : 0;
-    const rememberMember = f.elements.tvRememberMember?.checked ? 1 : 0;
 
     const btn = $("#btn-save-tv-settings", f) || $("button[type=submit]", f);
     try {
@@ -19327,8 +19156,7 @@ document.addEventListener("submit", async e => {
             tvSelfCheckinEnabled: enabled,
             tvVerifyMethod: verifyMethod,
             tvQrExpirySeconds: expirySeconds,
-            tvOncePerDay: oncePerDay,
-            tvRememberMember: rememberMember
+            tvOncePerDay: oncePerDay
           })
         });
       }, { savedLabel: "Settings Saved ✓" });
@@ -19338,10 +19166,6 @@ document.addEventListener("submit", async e => {
         state.user.tvVerifyMethod = verifyMethod;
         state.user.tvQrExpirySeconds = expirySeconds;
         state.user.tvOncePerDay = oncePerDay;
-        state.user.tvRememberMember = rememberMember;
-        if (res?.settings?.tvDisplaySecret) {
-          state.user.tvDisplaySecret = res.settings.tvDisplaySecret;
-        }
       }
 
       const badge = $("#tv-checkin-badge");
@@ -19607,12 +19431,9 @@ document.addEventListener("change", (e) => {
   const currentExpiry = Number(form.elements.tvQrExpirySeconds?.value || 60);
   const savedOnce = state.user?.tvOncePerDay !== undefined ? Number(state.user.tvOncePerDay) === 1 : true;
   const currentOnce = Boolean(form.elements.tvOncePerDay?.checked);
-  const savedRemember = state.user?.tvRememberMember !== undefined ? Number(state.user.tvRememberMember) === 1 : true;
-  const currentRemember = Boolean(form.elements.tvRememberMember?.checked);
 
   const isDirty = (currentEnabled !== savedEnabled) || (currentMethod !== savedMethod) ||
-                  (currentExpiry !== savedExpiry) || (currentOnce !== savedOnce) ||
-                  (currentRemember !== savedRemember);
+                  (currentExpiry !== savedExpiry) || (currentOnce !== savedOnce);
 
   const unsavedEl = document.getElementById("tv-settings-unsaved");
   if (unsavedEl) {

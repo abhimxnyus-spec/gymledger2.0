@@ -34,100 +34,149 @@ function constantTimeEqual(a, b) {
 }
 
 // -------------------------------------------------------------
-// Remembered Member Token Helpers (HMAC-SHA256 Signed)
+// D1-Backed Brute Force Lockout & Rate Limit Tracker
+// Persistent across all Cloudflare Worker isolates with automatic expiry
 // -------------------------------------------------------------
-export async function createSignedRememberToken(memberId, gymId, fullName, memberCode, env) {
-  const secret = env.JWT_SECRET || env.SESSION_SECRET || "gymledger-tv-remember-token-secret-key-32b";
-  const expiresAt = Math.floor(Date.now() / 1000) + (90 * 86400); // 90 days validity
-  const payload = JSON.stringify({ mId: memberId, gId: gymId, name: fullName, code: memberCode, exp: expiresAt });
+const inMemoryFallbackMap = new Map();
 
-  const enc = new TextEncoder();
-  const b64Payload = b64UrlEncode(enc.encode(payload));
+export async function recordFailedCheckinAttempt(key, envOrMax = 5, maybeMax = 5, maybeDuration = 15 * 60 * 1000, allowFallback = true) {
+  let env = null;
+  let maxAttempts = 5;
+  let lockDurationMs = 15 * 60 * 1000;
+  const windowMs = 15 * 60 * 1000; // Rolling 15-minute window for failed attempts
 
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const sigBuf = await crypto.subtle.sign("HMAC", key, enc.encode(b64Payload));
-  const b64Sig = b64UrlEncode(sigBuf);
-
-  return `${b64Payload}.${b64Sig}`;
-}
-
-export async function verifySignedRememberToken(tokenStr, env) {
-  if (!tokenStr || typeof tokenStr !== "string" || !tokenStr.includes(".")) return null;
-  const [b64Payload, b64Sig] = tokenStr.split(".");
-  if (!b64Payload || !b64Sig) return null;
-
-  const secret = env.JWT_SECRET || env.SESSION_SECRET || "gymledger-tv-remember-token-secret-key-32b";
-  const enc = new TextEncoder();
-
-  try {
-    const key = await crypto.subtle.importKey(
-      "raw",
-      enc.encode(secret),
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["sign"]
-    );
-    const expectedSigBuf = await crypto.subtle.sign("HMAC", key, enc.encode(b64Payload));
-    const expectedSig = b64UrlEncode(expectedSigBuf);
-
-    if (!constantTimeEqual(b64Sig, expectedSig)) return null;
-
-    const payloadBytes = b64UrlDecode(b64Payload);
-    const jsonStr = new TextDecoder().decode(payloadBytes);
-    const payload = JSON.parse(jsonStr);
-
-    if (!payload.mId || !payload.gId || !payload.exp) return null;
-    if (payload.exp < Math.floor(Date.now() / 1000)) return null;
-
-    return payload;
-  } catch {
-    return null;
+  if (envOrMax && typeof envOrMax === "object" && (envOrMax.DB || typeof envOrMax.prepare === "function")) {
+    env = envOrMax;
+    maxAttempts = typeof maybeMax === "number" ? maybeMax : 5;
+    lockDurationMs = typeof maybeDuration === "number" ? maybeDuration : (15 * 60 * 1000);
+  } else if (typeof envOrMax === "number") {
+    maxAttempts = envOrMax;
+    if (typeof maybeMax === "number") lockDurationMs = maybeMax;
   }
-}
 
-// -------------------------------------------------------------
-// In-Memory Brute Force Lockout Tracker (5 failed attempts -> 15 min lock)
-// -------------------------------------------------------------
-const failedAttemptsMap = new Map();
-
-export function recordFailedCheckinAttempt(key) {
   const now = Date.now();
-  const entry = failedAttemptsMap.get(key) || { count: 0, lockedUntil: 0 };
+  const lockTime = now + lockDurationMs;
+  const expiresAt = now + (24 * 60 * 60 * 1000); // 24-hour TTL for old records
+
+  if (env?.DB && typeof env.DB.prepare === "function") {
+    try {
+      // Opportunistic cleanup of expired lockouts
+      env.DB.prepare("DELETE FROM tv_checkin_lockouts WHERE expires_at < ?").bind(now).run().catch(() => {});
+
+      // Atomic single UPSERT: increments attempt_count or resets to 1 if older than 15 min or expired lock
+      const upsertSql = `
+        INSERT INTO tv_checkin_lockouts (key, attempt_count, locked_until, updated_at, expires_at)
+        VALUES (?, 1, CASE WHEN 1 >= ? THEN ? ELSE 0 END, ?, ?)
+        ON CONFLICT(key) DO UPDATE SET
+          attempt_count = CASE
+            WHEN (excluded.updated_at - updated_at > ?) OR (locked_until > 0 AND locked_until <= excluded.updated_at)
+              THEN 1
+            ELSE attempt_count + 1
+          END,
+          locked_until = CASE
+            WHEN locked_until > excluded.updated_at THEN locked_until
+            WHEN (excluded.updated_at - updated_at > ?) OR (locked_until > 0 AND locked_until <= excluded.updated_at)
+              THEN CASE WHEN 1 >= ? THEN ? ELSE 0 END
+            WHEN attempt_count + 1 >= ? THEN ?
+            ELSE 0
+          END,
+          updated_at = excluded.updated_at,
+          expires_at = excluded.expires_at
+        RETURNING attempt_count, locked_until;
+      `;
+      const row = await env.DB.prepare(upsertSql).bind(
+        key,
+        maxAttempts,
+        lockTime,
+        now,
+        expiresAt,
+        windowMs,
+        windowMs,
+        maxAttempts,
+        lockTime,
+        maxAttempts,
+        lockTime
+      ).first();
+
+      if (row) {
+        return Number(row.locked_until) > now;
+      }
+    } catch (err) {
+      if (!allowFallback) {
+        throw err;
+      }
+      // Fall through to in-memory fallback if D1 query fails in local/test
+    }
+  }
+
+  if (!allowFallback && env?.DB) {
+    return false;
+  }
+
+  // In-memory fallback with identical 15-minute rolling window and expired lock reset
+  const entry = inMemoryFallbackMap.get(key) || { count: 0, lockedUntil: 0, updatedAt: 0 };
   if (entry.lockedUntil > now) return true;
-  entry.count += 1;
-  if (entry.count >= 5) {
-    entry.lockedUntil = now + (15 * 60 * 1000); // 15 minutes lockout
-    failedAttemptsMap.set(key, entry);
+  if ((now - (entry.updatedAt || 0) > windowMs) || (entry.lockedUntil > 0 && entry.lockedUntil <= now)) {
+    entry.count = 1;
+    entry.lockedUntil = 0;
+  } else {
+    entry.count += 1;
+  }
+  entry.updatedAt = now;
+  if (entry.count >= maxAttempts) {
+    entry.lockedUntil = now + lockDurationMs;
+    inMemoryFallbackMap.set(key, entry);
     return true;
   }
-  failedAttemptsMap.set(key, entry);
+  inMemoryFallbackMap.set(key, entry);
   return false;
 }
 
-export function isCheckinLockedOut(key) {
+export async function isCheckinLockedOut(key, env = null, allowFallback = true) {
   const now = Date.now();
-  const entry = failedAttemptsMap.get(key);
+  if (env?.DB && typeof env.DB.prepare === "function") {
+    try {
+      const row = await env.DB.prepare(
+        "SELECT locked_until FROM tv_checkin_lockouts WHERE key = ? LIMIT 1"
+      ).bind(key).first();
+      if (row) {
+        if (Number(row.locked_until) > now) return true;
+        return false;
+      }
+      return false;
+    } catch (err) {
+      if (!allowFallback) {
+        throw err;
+      }
+    }
+  }
+
+  if (!allowFallback && env?.DB) {
+    return false;
+  }
+
+  const entry = inMemoryFallbackMap.get(key);
   if (!entry) return false;
   if (entry.lockedUntil > now) return true;
   if (entry.lockedUntil > 0 && entry.lockedUntil <= now) {
-    failedAttemptsMap.delete(key);
+    inMemoryFallbackMap.delete(key);
     return false;
   }
   return false;
 }
 
-export function resetFailedCheckinAttempts(key) {
-  failedAttemptsMap.delete(key);
+export async function resetFailedCheckinAttempts(key, env = null) {
+  if (env?.DB && typeof env.DB.prepare === "function") {
+    await env.DB.prepare("DELETE FROM tv_checkin_lockouts WHERE key = ?").bind(key).run().catch(() => {});
+  }
+  inMemoryFallbackMap.delete(key);
 }
 
-export function _resetTvLockouts() {
-  failedAttemptsMap.clear();
+export async function _resetTvLockouts(env = null) {
+  if (env?.DB && typeof env.DB.prepare === "function") {
+    await env.DB.prepare("DELETE FROM tv_checkin_lockouts").run().catch(() => {});
+  }
+  inMemoryFallbackMap.clear();
 }
 
 // -------------------------------------------------------------
@@ -652,6 +701,9 @@ export function renderTvDisplayHtml(gym, key, errorMsg = "") {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           if (!AudioContext) return;
           const ctx = new AudioContext();
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(function() {});
+          }
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
@@ -704,7 +756,7 @@ export function renderTvDisplayHtml(gym, key, errorMsg = "") {
 
       function triggerCelebration(member) {
         isCelebrating = true;
-        playCheckinChime();
+        try { playCheckinChime(); } catch (_) {}
         const overlay = document.getElementById('tv-celebration');
         const nameEl = document.getElementById('celeb-name');
         const detailsEl = document.getElementById('celeb-details');
@@ -814,7 +866,6 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
   const gymName = htmlEscape(gym?.name || "GymLedger");
   const codePrefix = htmlEscape(gym?.code_prefix || "GYM");
   const verifyMethod = gym?.tv_verify_method || "gym_id_and_phone4";
-  const rememberEnabled = Number(gym?.tv_remember_member) === 1;
 
   if (errorMsg) {
     return `<!doctype html>
@@ -958,25 +1009,6 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
       border-color: var(--accent);
       box-shadow: 0 0 10px rgba(141, 250, 4, 0.25);
     }
-    .remember-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 24px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .remember-wrap input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-    .remember-label {
-      font-size: 13px;
-      color: var(--text);
-      font-weight: 500;
-    }
     .btn-submit {
       width: 100%;
       background: var(--accent);
@@ -993,41 +1025,10 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
       gap: 8px;
       box-shadow: 0 5px 20px rgba(141, 250, 4, 0.3);
       transition: transform 0.15s, opacity 0.2s;
+      margin-top: 8px;
     }
     .btn-submit:active { transform: scale(0.98); }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    /* 1-Tap Quick Checkin Box */
-    .tap-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border-bright);
-      border-radius: 18px;
-      padding: 24px;
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    .tap-welcome { font-size: 14px; color: var(--muted); text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
-    .tap-name { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 4px; }
-    .tap-id { font-size: 14px; color: var(--accent); font-family: monospace; font-weight: 700; margin-bottom: 18px; }
-    .btn-quick {
-      width: 100%;
-      background: var(--accent);
-      color: #080b0a;
-      border: none;
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .switch-link {
-      display: inline-block;
-      margin-top: 14px;
-      font-size: 13px;
-      color: var(--muted);
-      text-decoration: underline;
-      cursor: pointer;
-    }
 
     /* Feedback Alerts */
     .alert {
@@ -1063,20 +1064,7 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
     <div id="checkin-error" class="alert alert-error"></div>
     <div id="checkin-success" class="alert alert-success"></div>
 
-    <!-- 1-Tap Check-In View (Shown if remembered member found) -->
-    <div id="tap-view" style="display:none;">
-      <div class="tap-box">
-        <div class="tap-welcome">Welcome back</div>
-        <div class="tap-name" id="tap-member-name">--</div>
-        <div class="tap-id" id="tap-member-id">#--</div>
-        <button type="button" class="btn-quick" id="btn-quick-checkin">⚡ Check In Now</button>
-      </div>
-      <div style="text-align:center;">
-        <span class="switch-link" id="btn-switch-member">Not you? Check in with another ID</span>
-      </div>
-    </div>
-
-    <!-- Full Form View (Single Gym ID Input & Check In Button) -->
+    <!-- Form View (Single Gym ID Input & Check In Button) -->
     <form id="checkin-form">
       <div class="field">
         <label for="input-code">Gym ID</label>
@@ -1104,12 +1092,18 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
     (function() {
       const TOKEN = ${JSON.stringify(token)};
       const form = document.getElementById('checkin-form');
-      const tapView = document.getElementById('tap-view');
-      const btnQuick = document.getElementById('btn-quick-checkin');
-      const btnSwitch = document.getElementById('btn-switch-member');
+      const inputEl = document.getElementById('input-code');
       const errorBox = document.getElementById('checkin-error');
       const successBox = document.getElementById('checkin-success');
       const submitBtn = document.getElementById('btn-submit-checkin');
+
+      // Optional convenience: prefill previously used Gym ID on this phone
+      try {
+        const savedId = localStorage.getItem('gl_saved_gym_id');
+        if (savedId && inputEl && !inputEl.value) {
+          inputEl.value = savedId;
+        }
+      } catch (_) {}
 
       function showError(msg) {
         if (errorBox) {
@@ -1126,42 +1120,13 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
         }
         if (errorBox) errorBox.style.display = 'none';
         if (form) form.style.display = 'none';
-        if (tapView) tapView.style.display = 'none';
-      }
-
-      // Check for remembered member
-      let rememberedToken = null;
-      try {
-        rememberedToken = localStorage.getItem('gl_tv_remember');
-      } catch (_) {}
-
-      if (rememberedToken) {
-        fetch('/api/self-checkin/verify-remembered', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ rememberToken: rememberedToken })
-        }).then(r => r.json()).then(data => {
-          if (data && data.ok && data.member) {
-            document.getElementById('tap-member-name').textContent = data.member.fullName || 'Member';
-            document.getElementById('tap-member-id').textContent = '#' + (data.member.memberCode || '');
-            if (tapView) tapView.style.display = 'block';
-            if (form) form.style.display = 'none';
-          }
-        }).catch(() => {});
-      }
-
-      if (btnSwitch) {
-        btnSwitch.addEventListener('click', function() {
-          if (tapView) tapView.style.display = 'none';
-          if (form) form.style.display = 'block';
-        });
       }
 
       async function doCheckin(payload) {
         if (errorBox) errorBox.style.display = 'none';
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Checking in...'; }
-        if (btnQuick) { btnQuick.disabled = true; btnQuick.textContent = 'Checking in...'; }
 
+        // Must always submit currently valid, unexpired rotating QR token
         payload.token = TOKEN;
 
         try {
@@ -1172,9 +1137,9 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
           });
           const data = await res.json();
           if (res.ok && data.ok) {
-            if (data.rememberToken) {
-              try { localStorage.setItem('gl_tv_remember', data.rememberToken); } catch (_) {}
-            }
+            try {
+              if (payload.memberCode) localStorage.setItem('gl_saved_gym_id', payload.memberCode);
+            } catch (_) {}
             const member = data.member || {};
             const memberName = data.memberName || member.fullName || 'Member';
             const successHtml = '<div style="font-size:42px;margin-bottom:8px;">✅</div>' +
@@ -1187,12 +1152,10 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
           } else {
             showError(data.error || 'Failed to check in. Please check your details.');
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Check in ➔'; }
-            if (btnQuick) { btnQuick.disabled = false; btnQuick.textContent = '⚡ Check In Now'; }
           }
         } catch (err) {
           showError('Network error. Please check your connection and try again.');
           if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Check in ➔'; }
-          if (btnQuick) { btnQuick.disabled = false; btnQuick.textContent = '⚡ Check In Now'; }
         }
       }
 
@@ -1202,15 +1165,8 @@ export function renderPhoneCheckinHtml(gym, tokenRow, token, errorMsg = "") {
           const memberCode = form.elements.memberCode ? form.elements.memberCode.value.trim() : '';
           const phoneLast4 = form.elements.phoneLast4 ? form.elements.phoneLast4.value.trim() : '';
           const phone = form.elements.phone ? form.elements.phone.value.trim() : '';
-          const rememberMe = form.elements.rememberMe ? Boolean(form.elements.rememberMe.checked) : false;
 
-          doCheckin({ memberCode, phoneLast4, phone, rememberMe });
-        });
-      }
-
-      if (btnQuick) {
-        btnQuick.addEventListener('click', function() {
-          doCheckin({ rememberToken: rememberedToken });
+          doCheckin({ memberCode, phoneLast4, phone });
         });
       }
     })();

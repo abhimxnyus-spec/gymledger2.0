@@ -1307,6 +1307,54 @@ function clearSensitiveClientData() {
   try { localStorage.clear(); } catch {}
 }
 
+const NAV_SECTIONS = (typeof globalThis !== "undefined" && globalThis.NAV_SECTIONS) ? globalThis.NAV_SECTIONS : (typeof window !== "undefined" && window.NAV_SECTIONS ? window.NAV_SECTIONS : [
+  {
+    group: null,
+    items: [
+      { id: "dashboard", label: "Overview", route: "dashboard", roles: ["all"] },
+      { id: "subscription", label: "Subscription & Plan", route: "subscription", roles: ["gym_owner"] }
+    ]
+  },
+  {
+    group: "MANAGE",
+    items: [
+      { id: "trials", label: "Trial Customers", route: "trials", roles: ["gym_owner"] },
+      { id: "members", label: "All Members", route: "members", roles: ["gym_owner", "super_admin", "receptionist", "demo"] },
+      { id: "plans", label: "Membership plans", route: "plans", roles: ["gym_owner"] },
+      { id: "trainers", label: "Trainers", route: "trainers", roles: ["gym_owner", "demo"] }
+    ]
+  },
+  {
+    group: "MONEY",
+    items: [
+      { id: "payments", label: "Fees & Payments", route: "payments", roles: ["gym_owner", "receptionist", "demo"] },
+      { id: "monthly-collections", label: "Monthly Collections", route: "monthly-collections", roles: ["gym_owner"] },
+      { id: "shop", label: "Gym Shop", route: "shop", roles: ["gym_owner", "receptionist", "demo"] }
+    ]
+  },
+  {
+    group: "SETTINGS",
+    items: [
+      { id: "website-settings", label: "Website settings", route: "website-settings", roles: ["gym_owner"] },
+      { id: "owner-controls", label: "Data & ownership", route: "owner-controls", roles: ["gym_owner", "super_admin", "suspended"] },
+      { id: "account-security", label: "Account & Security", route: "account-security", roles: ["gym_owner", "suspended"] }
+    ]
+  },
+  {
+    group: "INSIGHTS",
+    items: [
+      { id: "member-history", label: "History lookup", route: "member-history", roles: ["gym_owner", "super_admin"] },
+      { id: "business-suite", label: "Business suite", route: "business-suite", roles: ["gym_owner", "super_admin"] }
+    ]
+  },
+  {
+    group: "SUPER ADMIN",
+    items: [
+      { id: "super-admin", label: "Super Admin", route: "super-admin", roles: ["super_admin"] }
+    ]
+  }
+]);
+
 const titles = {
   dashboard: "Overview",
   subscription: "Subscription & Plan",
@@ -1697,7 +1745,17 @@ function checkInitialSolutionHash() {
 }
 
 window.addEventListener("hashchange", () => {
-  const hash = window.location.hash.replace(/^#/, "");
+  const hash = window.location.hash.replace(/^#\/?/, "");
+  if (state.user && titles[hash] && state.page !== hash) {
+    if (state.user.role === "super_admin" && OWNER_ONLY_PAGES.includes(hash)) {
+      state.page = "dashboard";
+    } else {
+      state.page = hash;
+    }
+    try { sessionStorage.setItem("gl_active_page", state.page); } catch {}
+    refreshPage();
+    return;
+  }
   if (hash === "qr-attendance") {
     closeSolutionModal(false);
     const target = document.getElementById("qr-attendance");
@@ -3256,13 +3314,137 @@ function renderGooeyQuickMenu() {
   `;
 }
 
+function wireSidebarDockZoom(container) {
+  if (!container || container._dockZoomBound) return;
+  container._dockZoomBound = true;
+
+  function canHover() {
+    try {
+      return window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {
+      return false;
+    }
+  }
+
+  container.addEventListener("pointermove", (e) => {
+    if (!canHover()) return;
+    const items = Array.from(container.querySelectorAll(".gym-sidebar-item"));
+    if (!items.length) return;
+
+    const hoveredItem = e.target.closest(".gym-sidebar-item");
+    if (!hoveredItem) {
+      for (let i = 0; i < items.length; i++) items[i].style.transform = "";
+      return;
+    }
+
+    const hoverIndex = items.indexOf(hoveredItem);
+    if (hoverIndex === -1) return;
+
+    for (let i = 0; i < items.length; i++) {
+      const dist = Math.abs(i - hoverIndex);
+      if (dist === 0) {
+        items[i].style.transform = "translateX(10px) scale(1.06)";
+      } else if (dist === 1) {
+        items[i].style.transform = "translateX(4px) scale(1.03)";
+      } else if (dist === 2) {
+        items[i].style.transform = "translateX(1px)";
+      } else {
+        items[i].style.transform = "";
+      }
+    }
+  }, { passive: true });
+
+  container.addEventListener("pointerleave", () => {
+    const items = container.querySelectorAll(".gym-sidebar-item");
+    for (let i = 0; i < items.length; i++) {
+      items[i].style.transform = "";
+    }
+  }, { passive: true });
+}
+
+function initSidebarDockZoom() {
+  if (typeof window === "undefined") return;
+  const nav = document.querySelector(".gym-sidebar-scroll .nav, .gym-sidebar .nav");
+  if (nav) {
+    wireSidebarDockZoom(nav);
+  }
+}
+
 function shell() {
   const isDemo = state.user.role === "demo";
   const isSuperAdmin = state.user.role === "super_admin";
   const workspaceLabel = isDemo ? "Demo Sandbox (Read-Only)" : (isSuperAdmin ? "Super Admin access" : "Private workspace");
   const userInitials = esc((state.user.ownerName || "A").trim().slice(0, 1).toUpperCase());
-  const demoAllowedPages = ["dashboard", "members", "payments", "attendance", "trainers", "gyms"];
-  const navPages = getMenuPagesForUser(state.user);
+  const navConfig = (typeof window !== "undefined" && window.NAV_SECTIONS) ? window.NAV_SECTIONS : (typeof globalThis !== "undefined" && globalThis.NAV_SECTIONS ? globalThis.NAV_SECTIONS : (typeof NAV_SECTIONS !== "undefined" ? NAV_SECTIONS : []));
+
+  const sectionsToRender = (navConfig.length ? navConfig : [
+    {
+      group: null,
+      items: [
+        { id: "dashboard", label: "Overview", route: "dashboard", roles: ["all"] },
+        { id: "subscription", label: "Subscription & Plan", route: "subscription", roles: ["gym_owner"] }
+      ]
+    },
+    {
+      group: "MANAGE",
+      items: [
+        { id: "trials", label: "Trial Customers", route: "trials", roles: ["gym_owner"] },
+        { id: "members", label: "All Members", route: "members", roles: ["gym_owner", "super_admin", "receptionist", "demo"] },
+        { id: "plans", label: "Membership plans", route: "plans", roles: ["gym_owner"] },
+        { id: "trainers", label: "Trainers", route: "trainers", roles: ["gym_owner", "demo"] }
+      ]
+    },
+    {
+      group: "MONEY",
+      items: [
+        { id: "payments", label: "Fees & Payments", route: "payments", roles: ["gym_owner", "receptionist", "demo"] },
+        { id: "monthly-collections", label: "Monthly Collections", route: "monthly-collections", roles: ["gym_owner"] },
+        { id: "shop", label: "Gym Shop", route: "shop", roles: ["gym_owner", "receptionist", "demo"] }
+      ]
+    },
+    {
+      group: "SETTINGS",
+      items: [
+        { id: "website-settings", label: "Website settings", route: "website-settings", roles: ["gym_owner"] },
+        { id: "owner-controls", label: "Data & ownership", route: "owner-controls", roles: ["gym_owner", "super_admin", "suspended"] },
+        { id: "account-security", label: "Account & Security", route: "account-security", roles: ["gym_owner", "suspended"] }
+      ]
+    },
+    {
+      group: "INSIGHTS",
+      items: [
+        { id: "member-history", label: "History lookup", route: "member-history", roles: ["gym_owner", "super_admin"] },
+        { id: "business-suite", label: "Business suite", route: "business-suite", roles: ["gym_owner", "super_admin"] }
+      ]
+    },
+    {
+      group: "SUPER ADMIN",
+      items: [
+        { id: "super-admin", label: "Super Admin", route: "super-admin", roles: ["super_admin"] }
+      ]
+    }
+  ]).map(sec => {
+    if (sec.group === "SUPER ADMIN" && !isSuperAdmin) return null;
+    const items = sec.items.filter(it => {
+      if (it.roles.includes("all")) return true;
+      if (isSuperAdmin) {
+        return ["dashboard", "members", "member-history", "business-suite", "owner-controls", "super-admin"].includes(it.id);
+      }
+      if (state.user?.gymStatus === "suspended") {
+        return ["owner-controls", "account-security"].includes(it.id);
+      }
+      if (isDemo) {
+        return ["dashboard", "members", "payments", "shop", "trainers"].includes(it.id);
+      }
+      if (state.user?.role === "receptionist") {
+        return ["dashboard", "members", "payments", "shop"].includes(it.id);
+      }
+      return it.roles.includes("gym_owner");
+    });
+    if (!items.length) return null;
+    return { group: sec.group, items };
+  }).filter(Boolean);
 
   return `
     <div class="app-shell">
@@ -3271,57 +3453,25 @@ function shell() {
           ${brand()}
         </div>
         <div class="gym-sidebar-scroll">
-          ${(() => {
-            const groupOrder = [
-              "dashboard", "subscription",
-              "trials", "members", "plans", "trainers",
-              "payments", "monthly-collections", "shop",
-              "website-settings", "owner-controls", "account-security",
-              "member-history", "business-suite",
-              "super-admin"
-            ];
-            navPages.sort((a, b) => {
-              const ia = groupOrder.indexOf(a);
-              const ib = groupOrder.indexOf(b);
-              return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-            });
-            return "";
-          })()}
-          <nav class="nav">
-            ${navPages.map(k => {
-              const ITEM_GROUP = {
-                dashboard: null,
-                subscription: null,
-                trials: "MANAGE",
-                members: "MANAGE",
-                plans: "MANAGE",
-                trainers: "MANAGE",
-                payments: "MONEY",
-                "monthly-collections": "MONEY",
-                shop: "MONEY",
-                "website-settings": "SETTINGS",
-                "owner-controls": "SETTINGS",
-                "account-security": "SETTINGS",
-                "member-history": "INSIGHTS",
-                "business-suite": "INSIGHTS",
-                "super-admin": "SUPER ADMIN"
-              };
-              const group = ITEM_GROUP[k] || null;
-              let groupHeader = "";
-              if (group && (navPages.indexOf(k) === 0 || ITEM_GROUP[navPages[navPages.indexOf(k) - 1]] !== group)) {
-                groupHeader = `<div class="gym-sidebar-section-label">${group}</div>`;
-              }
-              const isActive = state.page === k;
-              return `
-                ${groupHeader}
-                <div class="gym-sidebar-item">
-                  <button type="button" data-page="${k}" class="gym-sidebar-link ${isActive ? 'active' : ''}" ${isActive ? 'aria-current="page"' : ''}>
-                    <span class="gym-sidebar-icon">${icons[k]}</span>
-                    <span class="gym-sidebar-label">${titles[k]}</span>
-                  </button>
-                </div>
-              `;
-            }).join("")}
+          <nav class="nav gym-sidebar-nav">
+            ${sectionsToRender.map(sec => `
+              <div class="gym-sidebar-group">
+                ${sec.group ? `<div class="gym-sidebar-section-label">${sec.group}</div>` : ""}
+                <ul class="gym-sidebar-list">
+                  ${sec.items.map(it => {
+                    const isActive = state.page === it.id;
+                    return `
+                      <div class="gym-sidebar-item">
+                        <button type="button" data-page="${it.route}" class="gym-sidebar-link ${isActive ? 'active' : ''}" ${isActive ? 'aria-current="page"' : ''}>
+                          <span class="gym-sidebar-icon">${icons[it.id] || it.icon}</span>
+                          <span class="gym-sidebar-label">${titles[it.id] || it.label}</span>
+                        </button>
+                      </div>
+                    `;
+                  }).join("")}
+                </ul>
+              </div>
+            `).join("")}
           </nav>
         </div>
         <div class="sidebar-bottom">
@@ -3332,7 +3482,7 @@ function shell() {
               <button type="button" class="btn btn-outline btn-sm demo-tour-btn" data-action="open-demo-tour" style="width:100%;font-size:11px;padding:6px 10px">✨ What You Get (Tour)</button>
             </div>
           ` : ""}
-          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;font-size:10px">
+          <div class="sidebar-footer-links" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;font-size:10px">
             <a href="/privacy" data-page="privacy" style="color:var(--muted)">Privacy</a>
             <a href="/terms" data-page="terms" style="color:var(--muted)">Terms</a>
             <a href="/data-deletion" data-page="data-deletion" style="color:var(--muted)">Deletion</a>
@@ -14726,6 +14876,7 @@ function render() {
         return;
       }
       app.innerHTML = shell();
+      initSidebarDockZoom();
       renderPage();
     }
   } catch (err) {
@@ -16694,13 +16845,16 @@ async function checkAuth() {
     state.user = data.user;
     const urlParams = new URLSearchParams(window.location.search);
     const paramPage = urlParams.get("page");
+    const hashPage = window.location.hash.replace(/^#\/?/, "");
     let savedActivePage = null;
     try { savedActivePage = sessionStorage.getItem("gl_active_page"); } catch {}
     const requestedPage = titles[currentPath]
       ? currentPath
-      : (paramPage && titles[paramPage]
-        ? paramPage
-        : (savedActivePage && titles[savedActivePage] ? savedActivePage : null));
+      : (titles[hashPage]
+        ? hashPage
+        : (paramPage && titles[paramPage]
+          ? paramPage
+          : (savedActivePage && titles[savedActivePage] ? savedActivePage : null)));
 
     if (is404) {
       state.page = "404";
@@ -18637,9 +18791,10 @@ document.addEventListener("click", async e => {
       const nextPage = target.dataset.page;
       if ((state.user?.role === "super_admin" && OWNER_ONLY_PAGES.includes(nextPage)) || nextPage === "attendance") {
         state.page = "dashboard";
-        window.history.replaceState(null, "", "/");
+        window.history.replaceState(null, "", "/#dashboard");
       } else {
         state.page = nextPage;
+        window.history.pushState(null, "", "/#" + nextPage);
       }
       try { sessionStorage.setItem("gl_active_page", state.page); } catch {}
       state.search = "";

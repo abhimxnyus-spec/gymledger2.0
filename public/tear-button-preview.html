@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tear Button — Kokonut UI | GymLedger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #060907;
+      background-image: radial-gradient(at 50% 0%, #0d1611 0%, #050806 70%, #000000 100%);
+      color: #f3f4f6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .jet {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Container Header */
+    .header-box {
+      text-align: center;
+      margin-bottom: 36px;
+      max-width: 520px;
+    }
+    .badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(141, 250, 4, 0.12);
+      border: 1px solid rgba(141, 250, 4, 0.3);
+      color: #8dfa04;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+    p.sub {
+      font-size: 14px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    /* Showcase grid */
+    .showcase-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      width: 100%;
+      max-width: 480px;
+      align-items: center;
+    }
+
+    .tear-card-box {
+      background: #0d1410;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 24px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.7);
+    }
+    .tear-card-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #88998f;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* TEAR BUTTON STYLES */
+    .tear-button-root {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      outline: none;
+      width: 312px; /* BODY_WIDTH (236) + STUB_WIDTH (76) */
+      height: 68px;
+      perspective: 800px;
+    }
+
+    /* Body (left side) */
+    .tear-body {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 236px;
+      border-radius: 16px 0 0 16px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      mask: radial-gradient(circle at 100% 0, transparent 7px, #000 7.5px) top / 100% 51% no-repeat,
+            radial-gradient(circle at 100% 100%, transparent 7px, #000 7.5px) bottom / 100% 51% no-repeat;
+      -webkit-mask: radial-gradient(circle at 100% 0, transparent 7px, #000 7.5px) top / 100% 51% no-repeat,
+                    radial-gradient(circle at 100% 100%, transparent 7px, #000 7.5px) bottom / 100% 51% no-repeat;
+      transition: background 0.3s ease;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+
+    /* Stub (right side) */
+    .tear-stub {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 236px;
+      width: 76px;
+      border-radius: 0 16px 16px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: grab;
+      touch-action: none;
+      border: none;
+      transform-origin: 0 100%;
+      mask: radial-gradient(circle at 0 0, transparent 7px, #000 7.5px) top / 100% 51% no-repeat,
+            radial-gradient(circle at 0 100%, transparent 7px, #000 7.5px) bottom / 100% 51% no-repeat;
+      -webkit-mask: radial-gradient(circle at 0 0, transparent 7px, #000 7.5px) top / 100% 51% no-repeat,
+                    radial-gradient(circle at 0 100%, transparent 7px, #000 7.5px) bottom / 100% 51% no-repeat;
+      transition: opacity 0.3s ease;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+
+    .tear-stub:active, .tear-stub.is-tearing {
+      cursor: grabbing;
+    }
+
+    /* Perforation line */
+    .perforation-line {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 0;
+      border-left: 2px dotted rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+
+    /* Icon Chip */
+    .icon-chip {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    /* Text Container */
+    .text-stack {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: grid;
+    }
+
+    .text-line {
+      grid-column: 1;
+      grid-row: 1;
+      min-width: 0;
+      transition: opacity 0.3s cubic-bezier(0.23, 1, 0.32, 1), transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), filter 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .text-line.hidden-line {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      filter: blur(3px);
+    }
+
+    .text-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.25;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .text-desc {
+      font-size: 11px;
+      line-height: 1.3;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    /* TONES */
+    /* Danger (Red) */
+    .tone-danger .tear-body,
+    .tone-danger .tear-stub {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .tone-danger .icon-chip {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+    .tone-danger.is-torn .icon-chip {
+      background: #ffffff;
+      color: #dc2626;
+    }
+    .tone-danger .text-desc,
+    .tone-danger .stub-label {
+      color: rgba(255, 255, 255, 0.75);
+    }
+    .tone-danger .perforation-line {
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* Neon Gym Dark (Default) */
+    .tone-dark .tear-body,
+    .tone-dark .tear-stub {
+      background: #18221c;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .tone-dark .icon-chip {
+      background: rgba(141, 250, 4, 0.15);
+      color: #8dfa04;
+    }
+    .tone-dark.is-torn .icon-chip {
+      background: #8dfa04;
+      color: #050806;
+    }
+    .tone-dark .text-desc,
+    .tone-dark .stub-label {
+      color: #88998f;
+    }
+    .tone-dark .perforation-line {
+      border-color: rgba(141, 250, 4, 0.35);
+    }
+
+    /* Muted Slate */
+    .tone-muted .tear-body,
+    .tone-muted .tear-stub {
+      background: #27272a;
+      color: #f4f4f5;
+    }
+    .tone-muted .icon-chip {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e4e4e7;
+    }
+    .tone-muted.is-torn .icon-chip {
+      background: #ffffff;
+      color: #18181b;
+    }
+    .tone-muted .text-desc,
+    .tone-muted .stub-label {
+      color: #a1a1aa;
+    }
+    .tone-muted .perforation-line {
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .stub-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* Instructions / Help */
+    .help-hint {
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-nav {
+      margin-bottom: 24px;
+    }
+    .btn-back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #9ca3af;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-back-home:hover {
+      color: #8dfa04;
+      border-color: #8dfa04;
+      background: rgba(141, 250, 4, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="/" class="btn-back-home">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+      </svg>
+      <span>Back to GymLedger</span>
+    </a>
+  </div>
+
+  <div class="header-box">
+    <div class="badge-tag">Kokonut UI Micro-interaction</div>
+    <h1>Tear Button Component</h1>
+    <p class="sub">Tactile paper ticket confirmation button. Click &amp; drag the stub downwards to tear along the perforated line.</p>
+  </div>
+
+  <div class="showcase-grid">
+    <!-- Card 1: Danger Action (Workspace Deletion) -->
+    <div class="tear-card-box">
+      <div class="tear-card-header">
+        <span>Destructive Action</span>
+        <span class="jet" style="color:#ef4444">tone: danger</span>
+      </div>
+
+      <div class="tear-button-root tone-danger" id="tear-btn-danger">
+        <div class="tear-body" id="body-danger">
+          <span class="icon-chip" id="chip-danger">
+            <!-- Trash Icon -->
+            <svg class="icon-svg-normal" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>
+            </svg>
+            <!-- Checkmark Icon (Initially hidden) -->
+            <svg class="icon-svg-check" style="display:none" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M5 12.5l4.5 4.5L19 7.5"/>
+            </svg>
+          </span>
+          <div class="text-stack">
+            <span class="text-line" id="line-ask-danger">
+              <span class="text-title">Delete Workspace</span>
+              <span class="text-desc">Tear off stub to confirm</span>
+            </span>
+            <span class="text-line hidden-line" id="line-done-danger">
+              <span class="text-title">Workspace Deleted</span>
+              <span class="text-desc">Kept in trash for 30 days</span>
+            </span>
+          </div>
+        </div>
+
+        <button type="button" class="tear-stub" id="stub-danger" aria-label="Tear off stub to confirm deletion">
+          <span class="perforation-line"></span>
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M6 6c6 0 12 3 12 11M14 14l4 4 4-4"/>
+          </svg>
+          <span class="stub-label">Tear</span>
+        </button>
+      </div>
+
+      <div class="help-hint">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>Hold &amp; drag down or click to tear</span>
+      </div>
+    </div>
+
+    <!-- Card 2: Gym Member Pass Confirmation (Dark Neon Theme) -->
+    <div class="tear-card-box">
+      <div class="tear-card-header">
+        <span>Attendance Check-in</span>
+        <span class="jet" style="color:#8dfa04">tone: dark neon</span>
+      </div>
+
+      <div class="tear-button-root tone-dark" id="tear-btn-dark">
+        <div class="tear-body" id="body-dark">
+          <span class="icon-chip" id="chip-dark">
+            <!-- Ticket Icon -->
+            <svg class="icon-svg-normal" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <rect width="20" height="14" x="2" y="5" rx="3"/>
+              <path d="M13 5v2M13 17v2M13 11v2"/>
+            </svg>
+            <svg class="icon-svg-check" style="display:none" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M5 12.5l4.5 4.5L19 7.5"/>
+            </svg>
+          </span>
+          <div class="text-stack">
+            <span class="text-line" id="line-ask-dark">
+              <span class="text-title">Confirm Check-In</span>
+              <span class="text-desc">Tear pass to mark attendance</span>
+            </span>
+            <span class="text-line hidden-line" id="line-done-dark">
+              <span class="text-title">Checked In Successfully</span>
+              <span class="text-desc">Pass recorded at reception</span>
+            </span>
+          </div>
+        </div>
+
+        <button type="button" class="tear-stub" id="stub-dark" aria-label="Tear pass to mark attendance">
+          <span class="perforation-line"></span>
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M6 6c6 0 12 3 12 11M14 14l4 4 4-4"/>
+          </svg>
+          <span class="stub-label">Tear</span>
+        </button>
+      </div>
+
+      <div class="help-hint">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>Ideal for kiosk / receptionist quick confirmation</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Tactile Tear Button Simulation Engine
+     * Recreates Kokonut UI spring dynamics, fiber jagged edges, and falling gravity
+     */
+    function setupTearButton(btnId, bodyId, stubId, chipId, askLineId, doneLineId, onConfirmCallback) {
+      const root = document.getElementById(btnId);
+      const body = document.getElementById(bodyId);
+      const stub = document.getElementById(stubId);
+      const chip = document.getElementById(chipId);
+      const lineAsk = document.getElementById(askLineId);
+      const lineDone = document.getElementById(doneLineId);
+      const iconNormal = chip.querySelector('.icon-svg-normal');
+      const iconCheck = chip.querySelector('.icon-svg-check');
+
+      const HEIGHT = 68;
+      const BODY_WIDTH = 236;
+      const STUB_WIDTH = 76;
+      const TEAR_ANGLE = 34;
+      const FIBRES = [1.6, 0.4, 2.2, 0.9, 1.8, 0.2, 2.4, 1.1, 0.5, 2, 1.4, 0.3, 2.3, 0.8, 1.7, 0.1, 2.1, 1.2, 0.6, 1.9];
+
+      let isDragging = false;
+      let startY = 0;
+      let currentAngle = 0;
+      let phase = 'idle'; // idle | tearing | flying | torn
+
+      function clamp(val, min, max) { return Math.min(Math.max(val, min), max); }
+
+      function tornEdge(tip, width, side) {
+        const points = [];
+        const edge = side === 1 ? width : 0;
+        const far = side === 1 ? 0 : width;
+        points.push(`${far}px 0px`);
+        const rows = Math.ceil((tip / HEIGHT) * FIBRES.length);
+        for (let k = 0; k <= rows; k++) {
+          const y = Math.min((k / FIBRES.length) * HEIGHT, tip);
+          const x = edge - side * FIBRES[k % FIBRES.length];
+          points.push(`${x.toFixed(1)}px ${y.toFixed(1)}px`);
+        }
+        points.push(`${edge}px ${tip.toFixed(1)}px`, `${edge}px ${HEIGHT}px`);
+        points.push(`${far}px ${HEIGHT}px`);
+        return `polygon(${points.join(',')})`;
+      }
+
+      function updateAngle(angle) {
+        currentAngle = angle;
+        stub.style.transform = `rotate(${currentAngle}deg)`;
+        const tip = clamp(currentAngle / TEAR_ANGLE, 0, 1) * HEIGHT;
+        if (tip > 0) {
+          body.style.clipPath = tornEdge(tip, BODY_WIDTH, 1);
+          stub.style.clipPath = tornEdge(tip, STUB_WIDTH, -1);
+        } else {
+          body.style.clipPath = '';
+          stub.style.clipPath = '';
+        }
+      }
+
+      function triggerTearOff() {
+        phase = 'flying';
+        stub.classList.remove('is-tearing');
+        stub.style.transition = 'transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.45s ease';
+        stub.style.transform = `translate(28px, 140px) rotate(65deg)`;
+        stub.style.opacity = '0';
+
+        // Trigger Haptic if on mobile device
+        if (navigator.vibrate) navigator.vibrate([15, 30, 20]);
+
+        setTimeout(() => {
+          phase = 'torn';
+          stub.style.display = 'none';
+          root.classList.add('is-torn');
+          lineAsk.classList.add('hidden-line');
+          lineDone.classList.remove('hidden-line');
+          iconNormal.style.display = 'none';
+          iconCheck.style.display = 'block';
+
+          if (onConfirmCallback) onConfirmCallback();
+
+          // Reset button automatically after 3 seconds for demonstration
+          setTimeout(resetButton, 3200);
+        }, 350);
+      }
+
+      function resetButton() {
+        phase = 'idle';
+        currentAngle = 0;
+        stub.style.transition = 'none';
+        stub.style.transform = 'none';
+        stub.style.opacity = '1';
+        stub.style.display = 'flex';
+        body.style.clipPath = '';
+        stub.style.clipPath = '';
+        root.classList.remove('is-torn');
+        lineAsk.classList.remove('hidden-line');
+        lineDone.classList.add('hidden-line');
+        iconNormal.style.display = 'block';
+        iconCheck.style.display = 'none';
+      }
+
+      // Pointer Event Handlers for drag-to-tear
+      stub.addEventListener('pointerdown', (e) => {
+        if (phase !== 'idle') return;
+        isDragging = true;
+        startY = e.clientY;
+        stub.setPointerCapture(e.pointerId);
+        stub.classList.add('is-tearing');
+        stub.style.transition = 'none';
+      });
+
+      stub.addEventListener('pointermove', (e) => {
+        if (!isDragging || phase !== 'idle') return;
+        const deltaY = e.clientY - startY;
+        const rawProgress = Math.max(0, deltaY / 90);
+        const angle = rawProgress * TEAR_ANGLE;
+
+        if (angle >= TEAR_ANGLE) {
+          isDragging = false;
+          triggerTearOff();
+        } else {
+          updateAngle(angle);
+        }
+      });
+
+      const handlePointerEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        stub.classList.remove('is-tearing');
+        // Snap back if tear threshold not reached
+        stub.style.transition = 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        updateAngle(0);
+      };
+
+      stub.addEventListener('pointerup', handlePointerEnd);
+      stub.addEventListener('pointercancel', handlePointerEnd);
+
+      // Keyboard & Click accessibility (Clicking or Enter tears automatically)
+      stub.addEventListener('click', () => {
+        if (phase === 'idle' && !isDragging && currentAngle === 0) {
+          // Smooth auto-tear animation
+          let a = 0;
+          const anim = setInterval(() => {
+            a += 5;
+            updateAngle(a);
+            if (a >= TEAR_ANGLE) {
+              clearInterval(anim);
+              triggerTearOff();
+            }
+          }, 16);
+        }
+      });
+    }
+
+    // Initialize both buttons
+    setupTearButton('tear-btn-danger', 'body-danger', 'stub-danger', 'chip-danger', 'line-ask-danger', 'line-done-danger', () => {
+      console.log('Action Confirmed: Workspace deleted');
+    });
+
+    setupTearButton('tear-btn-dark', 'body-dark', 'stub-dark', 'chip-dark', 'line-ask-dark', 'line-done-dark', () => {
+      console.log('Action Confirmed: Member attendance checked in');
+    });
+  </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"2c19044ef4c141088fb877421ab44cfc","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

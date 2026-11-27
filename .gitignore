@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.npm/
+
+# Cloudflare & Environment Variables
+.env
+.env.*
+.dev.vars
+.wrangler/
+
+# Database dumps & SQL files
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+
+# Backups and Unreleased local work
+backups/
+unreleased-work/
+previews/
+
+# Secrets & Certificates
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+credentials.json
+service-account*.json
+id_rsa*
+*.secret
+
+# OS & Build outputs
+.DS_Store
+Thumbs.db
+dist/
+build/
+*.exe
+desktop-app/
+*.log
+npm-debug.log*
+
+# Android build & local properties
+gradle-tool/
+android/local.properties
+android/.gradle/
+android/app/build/

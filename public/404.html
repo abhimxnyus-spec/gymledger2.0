@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Page not found | GymLedger</title>
+<style>
+:root{--font:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color-scheme:dark;--bg:#060906;--line:#1d2b1d;--tx:#eef5ee;--mu:#8fa38f;--g:#8dfa04;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 500px at 50% 30%,rgba(141,250,4,.09),transparent 70%),var(--bg);color:var(--tx);font-family:var(--font)}
+.gl-404-grid{position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(circle at 50% 42%,#000 0,transparent 62%);mask-image:radial-gradient(circle at 50% 42%,#000 0,transparent 62%)}
+main{position:relative;min-height:100%;display:grid;place-items:center;padding:calc(48px + env(safe-area-inset-top,0px)) 20px calc(48px + env(safe-area-inset-bottom,0px))}
+section{width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;text-align:center}
+svg.gl-404-code{width:100%;max-width:460px;overflow:visible}
+.gl-404-num{font-family:var(--font);font-weight:900;font-size:250px;fill:rgba(141,250,4,.1);stroke:var(--g);stroke-width:2;stroke-dasharray:40 20}
+.gl-404-plate{transform-origin:400px 150px;animation:gl404roll 1.5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gl404roll{from{transform:translateX(170px) rotate(540deg);opacity:0}30%{opacity:1}to{transform:none}}
+.gl-404-brand{margin-top:6px;font-weight:800;font-size:15px;color:var(--mu);letter-spacing:-.01em}.gl-404-brand b{color:var(--g)}
+h1{margin:14px 0 10px;font-size:clamp(26px,5vw,36px);letter-spacing:-.025em;font-weight:800}
+p{margin:0;color:var(--mu);line-height:1.65;font-size:16px;max-width:430px}
+.gl-404-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+a.gl-404-pri,a.gl-404-sec{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 26px;border-radius:9999px;font-weight:800;font-size:15px;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s}
+a.gl-404-pri{color:#031003;background:linear-gradient(180deg,#a4ff55,#6ee400);box-shadow:0 10px 28px -10px rgba(141,250,4,.6),inset 0 2px 3px rgba(255,255,255,.6),inset 0 -2px 3px rgba(0,0,0,.18)}
+a.gl-404-pri:hover{transform:translateY(-2px);box-shadow:0 16px 34px -10px rgba(141,250,4,.7),inset 0 2px 3px rgba(255,255,255,.6)}
+a.gl-404-sec{color:var(--g);border:1px solid #2c4a1a;background:rgba(141,250,4,.05)}
+a.gl-404-sec:hover{background:rgba(141,250,4,.12);border-color:var(--g)}
+a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.gl-404-links{display:flex;gap:6px 22px;flex-wrap:wrap;justify-content:center;margin-top:34px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;width:100%}
+.gl-404-links a{color:var(--mu);text-decoration:none;transition:color .2s}.gl-404-links a:hover{color:var(--g)}
+@media(prefers-reduced-motion:reduce){.gl-404-plate{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="gl-404-grid" aria-hidden="true"></div>
+<main>
+<section aria-labelledby="gl-404-title">
+  <svg class="gl-404-code" viewBox="0 0 800 300" aria-hidden="true">
+    <text class="gl-404-num" x="165" y="152" text-anchor="middle" dominant-baseline="middle">4</text>
+    <text class="gl-404-num" x="635" y="152" text-anchor="middle" dominant-baseline="middle">4</text>
+    <g class="gl-404-plate">
+      <circle cx="400" cy="150" r="112" fill="rgba(141,250,4,.08)" stroke="#8dfa04" stroke-width="2" stroke-dasharray="40 20"/>
+      <circle cx="400" cy="150" r="84" fill="none" stroke="#8dfa04" stroke-opacity=".5" stroke-width="2"/>
+      <circle cx="400" cy="150" r="26" fill="#060906" stroke="#8dfa04" stroke-width="2"/>
+      <text x="400" y="62" text-anchor="middle" font-family="inherit" font-weight="800" font-size="15" fill="#8dfa04" fill-opacity=".8">GYMLEDGER</text>
+      <text x="400" y="248" text-anchor="middle" font-family="inherit" font-weight="800" font-size="15" fill="#8dfa04" fill-opacity=".8">20 KG</text>
+    </g>
+  </svg>
+  <div class="gl-404-brand">Gym<b>Ledger</b></div>
+  <h1 id="gl-404-title">This rep didn't count</h1>
+  <p>The page you're looking for doesn't exist or has moved. Head back to the gym floor and try again.</p>
+  <div class="gl-404-btns">
+    <a class="gl-404-pri" href="/">
+      Go back home
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.49a1 1 0 0 1 .386-.79l8-6.222a1 1 0 0 1 1.228 0l8 6.222a1 1 0 0 1 .386.79V20zm-10-7v6h2v-6h-2z"/></svg>
+    </a>
+    <a class="gl-404-sec" href="/contact">Contact support</a>
+  </div>
+  <nav class="gl-404-links" aria-label="Helpful links">
+    <a href="/features">Features</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/faq">FAQ</a>
+    <a href="/blog">Knowledge hub</a>
+  </nav>
+</section>
+</main>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"2c19044ef4c141088fb877421ab44cfc","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

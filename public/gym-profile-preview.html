@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Titan Fitness Club | GymLedger preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#050a08;--card:#0b1411;--card2:#0f1b17;--line:#1c3029;--ink:#eaf3ef;--mute:#8ea79f;--g:#3ddc84;--gbg:rgba(61,220,132,.1);--am:#f2a623;--abg:rgba(242,166,35,.1);--shade:rgba(0,0,0,.5);color-scheme:dark light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef4f1;--card:#fff;--card2:#f4f8f6;--line:#d5e2dc;--ink:#10201a;--mute:#5a6e66;--g:#0f8a4f;--gbg:rgba(15,138,79,.1);--am:#a35f00;--abg:rgba(163,95,0,.1);--shade:rgba(16,32,26,.12)}}
+:root[data-theme="light"]{--bg:#eef4f1;--card:#fff;--card2:#f4f8f6;--line:#d5e2dc;--ink:#10201a;--mute:#5a6e66;--g:#0f8a4f;--gbg:rgba(15,138,79,.1);--am:#a35f00;--abg:rgba(163,95,0,.1);--shade:rgba(16,32,26,.12)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.shell{max-width:920px;margin:0 auto;padding:18px 14px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--mute);font-size:13px}
+.top button{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;height:150px;position:relative}
+@media(min-width:700px){.gal{height:210px;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}.gal > div:first-child{grid-row:1/3;grid-column:1}.gal > div:nth-child(2){grid-row:1;grid-column:2}.gal > div:nth-child(3){grid-row:2;grid-column:2}}
+.gal > div{position:relative;display:flex;align-items:flex-end;padding:10px;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(135deg,#0f5c3a,#07281c);overflow:hidden}
+.gal > div:nth-child(2){background:linear-gradient(135deg,#14674a,#0a3a2e)}.gal > div:nth-child(3){background:linear-gradient(135deg,#1c7a44,#0b3a22)}
+.gal > div:first-child{font-size:13px}
+.gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;transition:transform .3s ease}
+.gal > div:hover img{transform:scale(1.04)}
+.gal .gal-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.75) 100%) !important;z-index:2;pointer-events:none}
+.gal .gal-lbl{position:relative;z-index:3;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.gal-attrib{display:flex;justify-content:flex-end;align-items:center;font-size:11px;color:var(--mute);padding:5px 14px;background:var(--card2);border-bottom:1px solid var(--line)}
+.pad{padding:20px}
+.id{display:flex;gap:14px;align-items:flex-start}
+.logo{flex:0 0 60px;height:60px;border-radius:16px;background:var(--gbg);border:1px solid var(--g);display:grid;place-items:center;margin-top:-44px;backdrop-filter:blur(6px);background-color:var(--card)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.b{font-size:11px;font-weight:700;letter-spacing:.04em;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--card2)}
+.b.v{color:var(--g);border-color:var(--g);background:var(--gbg);cursor:help;position:relative}
+.b.v:hover::after,.b.v:focus::after{content:"Last verified: 12 Nov 2026";position:absolute;left:0;top:130%;background:var(--ink);color:var(--bg);padding:5px 9px;border-radius:6px;font-size:11px;white-space:nowrap;z-index:5}
+h1{font-size:clamp(22px,5vw,28px);line-height:1.2;margin:0;font-weight:800;letter-spacing:-.4px}
+.tag{margin:3px 0 0;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
+.chip.open{color:var(--g);background:var(--gbg);border-color:transparent}
+.act{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 20px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.act button{font:inherit;font-weight:700;font-size:14px;padding:11px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
+.act button.p{background:var(--g);border-color:var(--g);color:#04130b}
+.act button:hover{border-color:var(--g)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+.lab{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-weight:700}
+.tagp{font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:6px;color:var(--g);border:1px solid var(--g);background:var(--gbg)}
+.tagp.a{color:var(--am);border-color:var(--am);background:var(--abg)}
+.cols{display:grid;gap:14px}
+@media(min-width:760px){.cols{grid-template-columns:1.15fr .85fr}}
+.box{background:var(--card2);border:1.5px solid var(--line);border-radius:16px;padding:16px}
+.k{font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--mute);text-transform:uppercase}
+.v2{font-weight:700;margin-bottom:12px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.mono{font-family:"JetBrains Mono","Courier New",monospace;color:var(--g)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.sm{font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.sm:hover{border-color:var(--g);color:var(--g)}
+.ok{color:var(--g);font-weight:600;font-size:14px;margin-top:10px}
+.map{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid var(--line);min-height:240px;height:100%;background:var(--card2)}
+.map svg{width:100%;height:100%;display:block;min-height:240px}
+.skel{position:absolute;inset:0;background:linear-gradient(90deg,var(--card2),var(--line),var(--card2));background-size:200% 100%;animation:sh 1.1s infinite;transition:opacity .4s}
+.skel.off{opacity:0;pointer-events:none}
+@keyframes sh{to{background-position:-200% 0}}
+.mapbtn{position:absolute;right:10px;bottom:10px;text-decoration:none;font-weight:700;font-size:13px;color:#04130b;background:var(--g);padding:8px 14px;border-radius:999px}
+.info{display:grid;gap:14px}
+@media(min-width:700px){.info{grid-template-columns:repeat(3,1fr)}}
+.big{font-size:20px;font-weight:800}
+.fac{display:flex;flex-wrap:wrap;gap:6px}
+.fac span{font-size:13px;padding:4px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;transition:.25s;z-index:30;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:480px){.act{padding:10px 12px;gap:6px}.act button{font-size:13px}.pad{padding:16px}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <div class="top"><span>Preview: GymLedger gym profile</span><button id="theme" type="button">Light / Dark</button></div>
+ <article class="card">
+  <div class="gal" id="gal" aria-label="Gym photos">
+    <div><span class="gal-lbl">🏋️ Olympic Lifting Zone</span></div>
+    <div><span class="gal-lbl">🏃 Cardio</span></div>
+    <div><span class="gal-lbl">💪 Strength</span></div>
+  </div>
+  <div class="gal-attrib" id="gal-attrib"></div>
+  <div class="pad">
+   <div class="id">
+    <div class="logo" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--g)" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5l-8-3Z"/><path d="M9 9h6M12 9v6"/></svg></div>
+    <div>
+     <div class="badges"><span class="b v" tabindex="0">● VERIFIED PARTNER</span><span class="b">ID: GL-HYD-0418</span></div>
+     <h1>Titan Fitness Club</h1>
+     <p class="tag">Olympic Lifting Sanctuary &amp; Strength Performance Facility</p>
+    </div>
+   </div>
+   <div class="meta"><span class="chip">⭐ 4.7 · 312 reviews</span><span class="chip open">● Open now · Closes 10:00 PM</span><span class="chip">📍 Banjara Hills</span></div>
+  </div>
+
+  <div class="act" role="toolbar" aria-label="Quick actions">
+   <button type="button" data-t="Front Desk: +91 99890 ••••• (Protected)">📞 Call</button>
+   <button type="button" data-t="WhatsApp Inquiry: Available in member app">💬 WhatsApp</button>
+   <button type="button" id="dir">🧭 Directions</button>
+   <button type="button" class="p" data-t="Free 1-Day Workout Pass available at desk">Enquire</button>
+  </div>
+
+  <div class="pad">
+   <div class="lab"><span class="tagp">PUBLIC RECORD</span>📍 Verified Gym Location</div>
+   <div class="cols">
+    <div class="box">
+     <div class="k">Premises &amp; street address</div>
+     <div class="v2">Plot 22, Road No. 12, Banjara Hills</div>
+     <div class="fg">
+      <div><div class="k">Locality</div><div class="v2">Banjara Hills</div></div>
+      <div><div class="k">City &amp; state</div><div class="v2">Hyderabad, Telangana</div></div>
+      <div><div class="k">Pincode</div><div class="v2 mono">500034</div></div>
+      <div><div class="k">Zone</div><div class="v2">Central Hyderabad</div></div>
+     </div>
+     <div class="k">Landmark</div><div class="v2">🎯 Beside Park Hyatt Hotel</div>
+     <div class="row"><button class="sm" type="button" data-c="Plot 22, Road No. 12, Banjara Hills, Hyderabad, Telangana 500034">Copy address</button><button class="sm" type="button" data-c="500034">Copy pincode</button></div>
+     <div class="ok">✔ Physical facility verification: Active &amp; Operational</div>
+    </div>
+    <div class="map">
+     <svg viewBox="0 0 300 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map preview of the gym location">
+      <rect width="300" height="260" fill="var(--card2)"/>
+      <g stroke="var(--line)" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-10 70 L310 40"/><path d="M-10 190 L310 160"/><path d="M80 -10 L110 270"/><path d="M210 -10 L190 270"/></g>
+      <g stroke="var(--line)" stroke-width="3" fill="none"><path d="M-10 130 L310 110"/><path d="M150 -10 L150 270"/></g>
+      <rect x="116" y="76" width="64" height="44" rx="8" fill="var(--gbg)"/>
+      <circle cx="150" cy="118" r="22" fill="var(--g)" opacity=".15"/>
+      <path d="M150 128c-8-10-12-16-12-22a12 12 0 0 1 24 0c0 6-4 12-12 22Z" fill="var(--g)"/><circle cx="150" cy="106" r="4.5" fill="var(--card)"/>
+     </svg>
+     <div class="skel" id="skel"></div>
+     <a class="mapbtn" id="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Titan+Fitness+Club+Banjara+Hills+Hyderabad" target="_blank" rel="noopener">View on Maps ↗</a>
+    </div>
+   </div>
+
+   <div class="lab"><span class="tagp">PUBLIC INFO</span>Facilities &amp; plans</div>
+   <div class="info">
+    <div class="box"><div class="k">Timings</div><div class="v2">Mon–Sat 5:30 AM – 10:00 PM<br>Sun 7:00 AM – 1:00 PM</div></div>
+    <div class="box"><div class="k">Plans from</div><div class="big">₹1,500<span style="font-size:13px;font-weight:500;color:var(--mute)"> /month</span></div><div class="k" style="margin-top:8px">Trainers</div><div class="v2">12 certified trainers</div></div>
+    <div class="box"><div class="k">Facilities</div><div class="fac" style="margin-top:6px"><span>❄️ AC</span><span>♨️ Steam</span><span>🅿️ Parking</span><span>🔐 Lockers</span><span>🚿 Showers</span></div></div>
+   </div>
+
+  </div>
+ </article>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+  var toast=document.getElementById("toast"),tm;
+  function say(m){toast.textContent=m;toast.classList.add("on");clearTimeout(tm);tm=setTimeout(function(){toast.classList.remove("on")},2200)}
+  document.querySelectorAll("[data-t]").forEach(function(b){b.addEventListener("click",function(){say(b.getAttribute("data-t"))})});
+  document.querySelectorAll("[data-c]").forEach(function(b){b.addEventListener("click",function(){
+    var t=b.getAttribute("data-c");
+    try{navigator.clipboard.writeText(t).then(function(){say("Copied: "+t)},function(){say("Copy nahi ho paya, manually select karein")})}catch(e){say("Copy nahi ho paya, manually select karein")}
+  })});
+  document.getElementById("dir").addEventListener("click",function(){window.open(document.getElementById("maplink").href,"_blank","noopener")});
+  document.getElementById("theme").addEventListener("click",function(){
+    var r=document.documentElement,cur=r.getAttribute("data-theme")||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
+    r.setAttribute("data-theme",cur==="dark"?"light":"dark");
+  });
+  setTimeout(function(){document.getElementById("skel").classList.add("off")},900);
+
+  // =========================================================================
+  // GYM_PHOTOS: 3-tile photo gallery (max 3 items)
+  // Resolution Order:
+  // 1) Photos uploaded by the gym owner in database, if any
+  // 2) Official Google Places API photos using gym place_id (with author in "credit")
+  // 3) Generic royalty-free gym photos (lifting zone, cardio floor, strength) with generic:true
+  // If no photo is found, array is left empty [] so the gradient fallback shows
+  // =========================================================================
+
+  // Gym Metadata Map with resolution priority
+  var GYMS_CATALOG = {
+    "l4": {
+      name: "Titan Fitness Club",
+      place_id: "ChIJ11j5pL-RyzsR9Y54eXn8a9g", // Banjara Hills, Hyderabad
+      ownerPhotos: [], // 1) Owner uploaded photos in DB (empty by default)
+      placesPhotos: [], // 2) Google Places API photos if fetched
+      genericPhotos: [  // 3) Generic royalty-free photos (Unsplash license-checked)
+        {
+          url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1000&auto=format&fit=crop&q=80",
+          alt: "Olympic lifting zone at Titan Fitness Club",
+          label: "🏋️ Olympic Lifting Zone",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600&auto=format&fit=crop&q=80",
+          alt: "Cardio floor at Titan Fitness Club",
+          label: "🏃 Cardio",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&auto=format&fit=crop&q=80",
+          alt: "Strength area at Titan Fitness Club",
+          label: "💪 Strength",
+          generic: true,
+          credit: "Representative photo"
+        }
+      ]
+    },
+    "l1": {
+      name: "Iron Forge Fitness",
+      place_id: "ChIJbU60qzsUrjsR4MW_fclxtbU", // Indiranagar, Bengaluru
+      ownerPhotos: [],
+      placesPhotos: [],
+      genericPhotos: [
+        {
+          url: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=1000&auto=format&fit=crop&q=80",
+          alt: "Olympic lifting zone at Iron Forge Fitness",
+          label: "🏋️ Strength & Lifting",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600&auto=format&fit=crop&q=80",
+          alt: "Cardio deck at Iron Forge Fitness",
+          label: "🏃 Cardio",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&auto=format&fit=crop&q=80",
+          alt: "Power racks at Iron Forge Fitness",
+          label: "💪 Strength Area",
+          generic: true,
+          credit: "Representative photo"
+        }
+      ]
+    },
+    "l2": {
+      name: "PowerHouse Gym",
+      place_id: "ChIJW2xM81W35zsRv_w8qM16zEU", // Andheri West, Mumbai
+      ownerPhotos: [],
+      placesPhotos: [],
+      genericPhotos: [
+        {
+          url: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=1000&auto=format&fit=crop&q=80",
+          alt: "Olympic lifting zone at PowerHouse Gym",
+          label: "🏋️ Heavy Iron Floor",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&auto=format&fit=crop&q=80",
+          alt: "Cardio zone at PowerHouse Gym",
+          label: "🏃 Cardio",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600&auto=format&fit=crop&q=80",
+          alt: "Machine strength at PowerHouse Gym",
+          label: "💪 Strength",
+          generic: true,
+          credit: "Representative photo"
+        }
+      ]
+    },
+    "l3": {
+      name: "FitZone Studio",
+      place_id: "ChIJ67yD6r4ZDTkRD0Xo7J4B_mY", // Sector 29, Gurugram
+      ownerPhotos: [],
+      placesPhotos: [],
+      genericPhotos: [
+        {
+          url: "https://images.unsplash.com/photo-1518611012118-696072aa579a?w=1000&auto=format&fit=crop&q=80",
+          alt: "HIIT & Lifting zone at FitZone Studio",
+          label: "🏋️ HIIT & Lifting",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600&auto=format&fit=crop&q=80",
+          alt: "Cardio floor at FitZone Studio",
+          label: "🏃 Cardio",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&auto=format&fit=crop&q=80",
+          alt: "Strength section at FitZone Studio",
+          label: "💪 Strength",
+          generic: true,
+          credit: "Representative photo"
+        }
+      ]
+    },
+    "l5": {
+      name: "Alpha Strength",
+      place_id: "ChIJg8zN3tTBwjsRfJqL5hW7K0U", // Koregaon Park, Pune
+      ownerPhotos: [],
+      placesPhotos: [],
+      genericPhotos: [
+        {
+          url: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=1000&auto=format&fit=crop&q=80",
+          alt: "Olympic lifting platform at Alpha Strength",
+          label: "🏋️ Deadlift Platform",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&auto=format&fit=crop&q=80",
+          alt: "Cardio section at Alpha Strength",
+          label: "🏃 Cardio",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600&auto=format&fit=crop&q=80",
+          alt: "Strength hypertrophy zone at Alpha Strength",
+          label: "💪 Strength",
+          generic: true,
+          credit: "Representative photo"
+        }
+      ]
+    },
+    "l6": {
+      name: "Summit Fit Gym",
+      place_id: "ChIJO-hGgBf7DDkR8s5Z8K9lQ_o", // South Extension, New Delhi
+      ownerPhotos: [],
+      placesPhotos: [],
+      genericPhotos: [
+        {
+          url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1000&auto=format&fit=crop&q=80",
+          alt: "Conditioning floor at Summit Fit Gym",
+          label: "🏋️ Conditioning Floor",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600&auto=format&fit=crop&q=80",
+          alt: "Cardio deck at Summit Fit Gym",
+          label: "🏃 Cardio",
+          generic: true,
+          credit: "Representative photo"
+        },
+        {
+          url: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&auto=format&fit=crop&q=80",
+          alt: "Strength machines at Summit Fit Gym",
+          label: "💪 Strength",
+          generic: true,
+          credit: "Representative photo"
+        }
+      ]
+    }
+  };
+
+  // Helper to resolve GYM_PHOTOS in strict priority order (max 3 items)
+  function resolveGymPhotos(gymInfo) {
+    if (!gymInfo) return [];
+    // 1) Photos uploaded by the gym owner
+    if (Array.isArray(gymInfo.ownerPhotos) && gymInfo.ownerPhotos.length > 0) {
+      return gymInfo.ownerPhotos.slice(0, 3);
+    }
+    // 2) Official Google Places API photos using place_id
+    if (Array.isArray(gymInfo.placesPhotos) && gymInfo.placesPhotos.length > 0) {
+      return gymInfo.placesPhotos.slice(0, 3);
+    }
+    // 3) Generic royalty-free gym photos (lifting zone, cardio floor, strength area)
+    if (Array.isArray(gymInfo.genericPhotos) && gymInfo.genericPhotos.length > 0) {
+      return gymInfo.genericPhotos.slice(0, 3);
+    }
+    // Fallback: empty array so CSS gradient fallback shows
+    return [];
+  }
+
+  // Active gym photo array (default: Titan Fitness Club "l4")
+  var currentGymId = "l4";
+  var GYM_PHOTOS = resolveGymPhotos(GYMS_CATALOG[currentGymId]);
+
+  // Expose on window for inspection & dynamic gym switching
+  window.GYM_PHOTOS = GYM_PHOTOS;
+  window.GYMS_CATALOG = GYMS_CATALOG;
+  window.resolveGymPhotos = resolveGymPhotos;
+
+  // Render GYM_PHOTOS into .gal divs
+  function renderGallery(photos) {
+    var gal = document.getElementById("gal");
+    if (!gal) return;
+    var tiles = gal.children;
+    var attribEl = document.getElementById("gal-attrib");
+
+    if (!Array.isArray(photos) || photos.length === 0) {
+      // Clear images so existing CSS linear-gradient shows
+      for (var j = 0; j < tiles.length; j++) {
+        var oldImg = tiles[j].querySelector("img");
+        if (oldImg) oldImg.remove();
+        var oldOv = tiles[j].querySelector(".gal-overlay");
+        if (oldOv) oldOv.remove();
+      }
+      if (attribEl) attribEl.textContent = "";
+      return;
+    }
+
+    var credits = [];
+    for (var i = 0; i < Math.min(photos.length, 3); i++) {
+      var item = photos[i];
+      if (tiles[i] && item && item.url) {
+        var img = tiles[i].querySelector("img");
+        if (!img) {
+          img = document.createElement("img");
+          img.loading = "lazy";
+          tiles[i].insertBefore(img, tiles[i].firstChild);
+
+          var ov = document.createElement("div");
+          ov.className = "gal-overlay";
+          tiles[i].insertBefore(ov, tiles[i].children[1]);
+        }
+        img.src = item.url;
+        img.alt = item.alt || "Gym photo";
+        img.onerror = function() { this.style.display = "none"; };
+
+        if (item.credit && !credits.includes(item.credit)) {
+          credits.push(item.credit);
+        }
+      }
+    }
+
+    if (attribEl && credits.length) {
+      attribEl.textContent = credits.join(" · ");
+    }
+  }
+
+  renderGallery(GYM_PHOTOS);
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"2c19044ef4c141088fb877421ab44cfc","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

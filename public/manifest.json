@@ -1,0 +1,79 @@
+{
+  "name": "GymLedger — Smart Gym Management",
+  "short_name": "GymLedger",
+  "description": "Simple, private gym membership management, fee tracking, and rapid receptionist check-in.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080b0a",
+  "theme_color": "#080b0a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo-emblem-192.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo-emblem-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo-emblem.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo-emblem.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.webp",
+      "sizes": "1024x384",
+      "type": "image/webp"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "1024x384",
+      "type": "image/png"
+    }
+  ],
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
+  ],
+  "shortcuts": [
+    {
+      "name": "Attendance Check-In",
+      "url": "/?tab=attendance",
+      "description": "Front desk rapid member check-in"
+    },
+    {
+      "name": "Member Directory",
+      "url": "/?tab=members",
+      "description": "Search and manage gym members"
+    }
+  ]
+}

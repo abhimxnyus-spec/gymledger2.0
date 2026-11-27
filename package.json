@@ -1,0 +1,25 @@
+{
+  "name": "gymledger-cloudflare",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create gymledger-db",
+    "db:migrate:local": "wrangler d1 migrations apply gymledger-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply gymledger-db --remote",
+    "db:backup": "node scripts/d1-backup-restore.cjs backup --env=remote",
+    "db:backup:local": "node scripts/d1-backup-restore.cjs backup --env=local",
+    "db:verify": "node scripts/d1-backup-restore.cjs verify",
+    "db:test-recovery": "node scripts/d1-backup-restore.cjs test-recovery",
+    "db:backups": "node scripts/d1-backup-restore.cjs list",
+    "build:exe": "node scripts/build_desktop_exe.cjs",
+    "test": "node --test --test-concurrency=1 test/location_pricing_display.test.js test/four_digit_member_numbers.test.js test/registered_gyms_directory.test.js test/public_gym_website.test.js test/seo_and_features.test.js test/attendance_and_legal.test.js test/member_id_quick_checkin.test.js test/security_hardening.test.js test/public_marketing_homepage.test.js test/trial_customer_management.test.js test/member_address_and_directory.test.js test/payment_security_and_tenant_isolation.test.js test/gps_address_detection.test.js test/public_membership_lookup.test.js test/google_places_nearby.test.js test/google_auth.test.js test/super_admin_auth.test.js test/super_admin_workspace_deletion.test.js test/super_admin_workspace_provisioning.test.js test/forgot_password_developer_notification.test.js test/photo_pwa_turnstile_backup.test.js test/dual_member_photo_upload.test.js test/fee_recording_late_tracking_and_clickable_dashboard.test.js test/mobile_responsive_layout.test.js test/date_math_and_timezone.test.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "electron": "^45.1.0",
+    "wrangler": "^4.0.0"
+  }
+}

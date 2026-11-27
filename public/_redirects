@@ -1,0 +1,53 @@
+# GymLedger Static 301 Redirect Rules (Clean URLs)
+# Marketing & Utility Pages
+/index.html / 301
+/features.html /features 301
+/pricing.html /pricing 301
+/about.html /about 301
+/contact.html /contact 301
+/gym-churn-calculator.html /gym-churn-calculator 301
+/gym-pricing-calculator.html /gym-pricing-calculator 301
+/faq.html /faq 301
+/what-is-gymledger.html /what-is-gymledger 301
+/best-gym-management-software-india.html /best-gym-management-software-india 301
+/gym-software-for-small-gyms-india.html /gym-software-for-small-gyms-india 301
+/compare/gymledger-vs-excel.html /compare/gymledger-vs-excel 301
+/compare/gymledger-vs-paper-register.html /compare/gymledger-vs-paper-register 301
+/terms.html /terms 301
+/privacy.html /privacy 301
+/cookies.html /cookies 301
+/data-deletion.html /data-deletion 301
+/request-account.html /request-account 301
+/blog.html /blog 301
+
+# Blog Posts (both .html and extension-less versions)
+/blog-annual-vs-monthly-gym-memberships.html /blog/annual-vs-monthly-gym-memberships 301
+/blog-annual-vs-monthly-gym-memberships /blog/annual-vs-monthly-gym-memberships 301
+/blog-biometric-vs-qr-gym-attendance.html /blog/biometric-vs-qr-gym-attendance 301
+/blog-biometric-vs-qr-gym-attendance /blog/biometric-vs-qr-gym-attendance 301
+/blog-collect-gym-fees-on-time.html /blog/collect-gym-fees-on-time 301
+/blog-collect-gym-fees-on-time /blog/collect-gym-fees-on-time 301
+/blog-gst-rules-for-gyms-india.html /blog/gst-rules-for-gyms-india 301
+/blog-gst-rules-for-gyms-india /blog/gst-rules-for-gyms-india 301
+/blog-gym-attendance-tracking-guide.html /blog/gym-attendance-tracking-guide 301
+/blog-gym-attendance-tracking-guide /blog/gym-attendance-tracking-guide 301
+/blog-gym-budget-cashflow-forecast.html /blog/gym-budget-cashflow-forecast 301
+/blog-gym-budget-cashflow-forecast /blog/gym-budget-cashflow-forecast 301
+/blog-gym-community-building-ideas.html /blog/gym-community-building-ideas 301
+/blog-gym-community-building-ideas /blog/gym-community-building-ideas 301
+/blog-gym-equipment-maintenance-checklist.html /blog/gym-equipment-maintenance-checklist 301
+/blog-gym-equipment-maintenance-checklist /blog/gym-equipment-maintenance-checklist 301
+/blog-gym-front-desk-sop.html /blog/gym-front-desk-sop 301
+/blog-gym-front-desk-sop /blog/gym-front-desk-sop 301
+/blog-gym-member-onboarding-first-30-days.html /blog/gym-member-onboarding-first-30-days 301
+/blog-gym-member-onboarding-first-30-days /blog/gym-member-onboarding-first-30-days 301
+/blog-gym-membership-agreement-waiver-guide.html /blog/gym-membership-agreement-waiver-guide 301
+/blog-gym-membership-agreement-waiver-guide /blog/gym-membership-agreement-waiver-guide 301
+/blog-handle-gym-fee-defaulters.html /blog/handle-gym-fee-defaulters 301
+/blog-handle-gym-fee-defaulters /blog/handle-gym-fee-defaulters 301
+/blog-personal-trainer-commission-models.html /blog/personal-trainer-commission-models 301
+/blog-personal-trainer-commission-models /blog/personal-trainer-commission-models 301
+/blog-reduce-gym-member-churn.html /blog/reduce-gym-member-churn 301
+/blog-reduce-gym-member-churn /blog/reduce-gym-member-churn 301
+/blog-whatsapp-scripts-gym-renewals.html /blog/whatsapp-scripts-gym-renewals 301
+/blog-whatsapp-scripts-gym-renewals /blog/whatsapp-scripts-gym-renewals 301

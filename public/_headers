@@ -1,0 +1,62 @@
+# Static asset caching (1 year, immutable)
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/*.png
+  Cache-Control: public, max-age=31536000, immutable
+/*.jpg
+  Cache-Control: public, max-age=31536000, immutable
+/*.jpeg
+  Cache-Control: public, max-age=31536000, immutable
+/*.webp
+  Cache-Control: public, max-age=31536000, immutable
+/*.svg
+  Cache-Control: public, max-age=31536000, immutable
+/*.ico
+  Cache-Control: public, max-age=31536000, immutable
+/*.mp4
+  Cache-Control: public, max-age=31536000, immutable
+/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+# Low-value and private pages (noindex)
+/login
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-cache, must-revalidate
+
+/terms
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-cache, must-revalidate
+
+/privacy
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-cache, must-revalidate
+
+/cookies
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-cache, must-revalidate
+
+/data-deletion
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-cache, must-revalidate
+
+# HTML marketing pages (short cache, revalidate)
+/
+  Cache-Control: no-cache, must-revalidate
+/features
+  Cache-Control: no-cache, must-revalidate
+/pricing
+  Cache-Control: no-cache, must-revalidate
+/about
+  Cache-Control: no-cache, must-revalidate
+/contact
+  Cache-Control: no-cache, must-revalidate
+/blog
+  Cache-Control: no-cache, must-revalidate
+/blog/*
+  Cache-Control: no-cache, must-revalidate
+/gym-churn-calculator
+  Cache-Control: no-cache, must-revalidate
+/gym-pricing-calculator
+  Cache-Control: no-cache, must-revalidate

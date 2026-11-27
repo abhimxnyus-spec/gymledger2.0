@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your gym — GymLedger</title>
+<style>
+/* ===== GymLedger first-login setup wizard: STYLES ===== */
+:root{--gl-bg:#080b0a;--gl-card:#101614;--gl-panel:#0b1f15;--gl-text:#e8efe9;--gl-muted:#9fb0a5;--gl-accent:#3ddc84;--gl-accent-ink:#04120a;--gl-line:#1e2a25;--gl-err:#ff7a7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--gl-bg);color:var(--gl-text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.glob-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
+.glob{display:grid;grid-template-columns:340px 1fr;width:100%;max-width:1040px;min-height:560px;background:var(--gl-card);border:1px solid var(--gl-line);border-radius:18px;overflow:hidden}
+.glob-side{background:linear-gradient(160deg,#0f3a24,#0a2417 70%);padding:32px 30px;display:flex;flex-direction:column;position:relative}
+.glob-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:.02em;margin-bottom:34px}
+.glob-logo{width:34px;height:34px;border-radius:9px;background:var(--gl-accent);color:var(--gl-accent-ink);display:grid;place-items:center;font-weight:900;font-size:15px}
+.glob-steps{list-style:none;margin:0;padding:0;position:relative}
+.glob-steps li{display:flex;gap:14px;align-items:flex-start;padding-bottom:30px;position:relative}
+.glob-steps li:last-child{padding-bottom:0}
+.glob-steps li:not(:last-child)::after{content:"";position:absolute;left:19px;top:42px;bottom:2px;width:2px;background:rgba(255,255,255,.15)}
+.glob-dot{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#cfe8d8;font-weight:700}
+.glob-steps li.active .glob-dot{background:#fff;color:#0a2417;box-shadow:0 0 0 5px rgba(255,255,255,.18)}
+.glob-steps li.done .glob-dot{background:var(--gl-accent);color:var(--gl-accent-ink)}
+.glob-steps b{display:block;font-size:16px}
+.glob-steps span{font-size:13px;color:#b6d3c2}
+.glob-foot{margin-top:auto;font-size:13px;color:#b6d3c2;padding-top:24px}
+.glob-main{padding:40px 48px;display:flex;flex-direction:column}
+
+.glob-main h1{margin: 0 0 6px;font-size:1.9rem;line-height:1.2}
+.glob-sub{color:var(--gl-muted);margin:0 0 22px;padding-bottom:22px;border-bottom:1px solid var(--gl-line)}
+.glob-field{margin-bottom:18px}
+.glob-field label{display:block;font-weight:600;margin-bottom:4px}
+.glob-hint{font-size:13px;color:var(--gl-muted);margin:0 0 6px}
+.glob-field input,.glob-field select{width:100%;height:52px;padding:0 14px;border-radius:10px;border:1px solid #2a3a32;background:#0b110f;color:var(--gl-text);font:inherit}
+.glob-field input:focus,.glob-field select:focus{outline:2px solid var(--gl-accent);outline-offset:1px}
+.glob-field.err input,.glob-field.err select{border-color:var(--gl-err)}
+.glob-error{color:var(--gl-err);font-size:13px;min-height:18px;margin-top:4px}
+.glob-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.glob-phone{display:flex;gap:8px}
+.glob-phone .glob-code{flex:none;width:72px;display:grid;place-items:center;border:1px solid #2a3a32;border-radius:10px;background:#0b110f;color:var(--gl-muted)}
+.glob-actions{margin-top:auto;padding-top:20px;display:flex;justify-content:space-between;gap:12px}
+.glob-btn{height:50px;min-width:130px;padding:0 24px;border-radius:10px;border:1px solid #2a3a32;background:transparent;color:var(--gl-text);font:inherit;font-weight:700;cursor:pointer}
+.glob-btn.primary{background:var(--gl-accent);border-color:var(--gl-accent);color:var(--gl-accent-ink)}
+.glob-btn:disabled{opacity:.5;cursor:default}
+.glob-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.glob-review{border:1px solid var(--gl-line);border-radius:12px;overflow:hidden}
+.glob-review div.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid var(--gl-line)}
+.glob-review div.item:first-child{border-top:0}
+.glob-review small{display:block;color:var(--gl-muted);font-size:13px}
+.glob-review strong{font-weight:600;word-break:break-word}
+.glob-edit{border:1px solid #2a3a32;background:transparent;color:var(--gl-accent);border-radius:8px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+.glob-signout{margin-top:18px;background:none;border:0;color:var(--gl-muted);font:inherit;font-weight:600;cursor:pointer}
+.glob-done{text-align:center;padding:60px 20px}
+@media(max-width:820px){
+ .glob{grid-template-columns:1fr}
+ .glob-side{padding:20px}
+ .glob-brand{margin-bottom:18px}
+ .glob-steps{display:flex;gap:6px}
+ .glob-steps li{flex:1;padding:0;flex-direction:column;align-items:center;text-align:center;gap:6px}
+ .glob-steps li::after{display:none!important}
+ .glob-steps span,.glob-foot{display:none}
+ .glob-steps b{font-size:12px}
+ .glob-dot{width:34px;height:34px}
+ .glob-main{padding:26px 20px}
+ .glob-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="glob-wrap">
+  <div id="gymledger-onboarding" class="glob" aria-live="polite"></div>
+  <button class="glob-signout" id="glob-signout" type="button">Sign out</button>
+</div>
+
+<script>
+/* ===== GymLedger first-login setup wizard: LOGIC =====
+   Integration:
+   1. After login, if the gym profile has no `onboardingComplete` flag, show this wizard
+      instead of the dashboard.
+   2. On finish, `GymLedgerOnboarding.onComplete(data)` is called. Save `data` to your
+      backend (gym name, phone, address) and set onboardingComplete = true.
+   data = { gymName, country, dialCode, phone, city, state, pin }                       */
+(function(){
+  var COUNTRIES=[{n:"India",c:"IN",d:"+91",len:10},{n:"United States",c:"US",d:"+1",len:10},{n:"United Kingdom",c:"GB",d:"+44",len:10},{n:"United Arab Emirates",c:"AE",d:"+971",len:9},{n:"Singapore",c:"SG",d:"+65",len:8},{n:"Australia",c:"AU",d:"+61",len:9}];
+  var STATES=["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"];
+  var STEPS=[["Gym name","What members will see"],["Contact","How members reach you"],["Location","City and country"],["Review","Check your details and finish"]];
+  var root=document.getElementById("gymledger-onboarding");
+  var step=0, data={gymName:"",country:"IN",phone:"",city:"",state:"",pin:""}, errors={};
+  var api=window.GymLedgerOnboarding={onComplete:function(d){try{localStorage.setItem("gl_onboarding",JSON.stringify(d))}catch(e){}}};
+
+  function el(t,attrs,kids){var e=document.createElement(t);for(var k in (attrs||{})){if(k==="class")e.className=attrs[k];else if(k==="text")e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
+  function country(){return COUNTRIES.filter(function(c){return c.c===data.country})[0]}
+
+  function validate(s){
+    errors={};
+    if(s===0){var n=data.gymName.trim(); if(n.length<2) errors.gymName="Enter your gym name (at least 2 characters)."; else if(n.length>60) errors.gymName="Keep it under 60 characters.";}
+    if(s===1){var c=country(), p=data.phone.replace(/\D/g,""); if(p.length!==c.len) errors.phone="Enter a valid "+c.len+"-digit number."; else if(c.c==="IN"&&!/^[6-9]/.test(p)) errors.phone="Indian mobile numbers start with 6, 7, 8 or 9.";}
+    if(s===2){ if(!data.city.trim()) errors.city="Enter your city."; if(data.country==="IN"){ if(!data.state) errors.state="Select your state."; if(!/^\d{6}$/.test(data.pin)) errors.pin="Enter a 6-digit PIN code."; } }
+    return Object.keys(errors).length===0;
+  }
+
+  function field(id,label,hint,input){
+    return el("div",{class:"glob-field"+(errors[id]?" err":"")},[el("label",{for:"f-"+id,text:label}),hint?el("p",{class:"glob-hint",text:hint}):null,input,el("div",{class:"glob-error",id:"e-"+id,text:errors[id]||""})]);
+  }
+  function textInput(id,ph,type){
+    var i=el("input",{id:"f-"+id,type:type||"text",placeholder:ph||"",autocomplete:"off"}); i.value=data[id]||"";
+    if(errors[id]){i.setAttribute("aria-invalid","true");i.setAttribute("aria-describedby","e-"+id)}
+    i.addEventListener("input",function(){data[id]=i.value}); i.addEventListener("keydown",function(e){if(e.key==="Enter")next()});
+    return i;
+  }
+  function countrySelect(){
+    var s=el("select",{id:"f-country"}); COUNTRIES.forEach(function(c){var o=el("option",{value:c.c,text:c.n+" ("+c.d+")"});if(c.c===data.country)o.selected=true;s.appendChild(o)});
+    s.addEventListener("change",function(){data.country=s.value; if(data.country!=="IN"){data.state="";data.pin=""} render()}); return s;
+  }
+
+  function body(){
+    var f=[],h,s;
+    if(step===0){h=["What is your gym called?","These details appear on receipts and your member records."];
+      f.push(field("gymName","Gym name","",textInput("gymName","e.g. Iron Temple Fitness")));}
+    if(step===1){h=["How can members reach you?","Use the number your members already call."];
+      f.push(field("country0","Country","Sets your currency and phone dial code.",countrySelect()));
+      var ph=el("div",{class:"glob-phone"},[el("div",{class:"glob-code",text:country().d}),textInput("phone","Mobile number","tel")]);
+      ph.lastChild.style.flex="1"; f.push(field("phone","Contact number","",ph));}
+    if(step===2){h=["Where is your gym?","Add your street address any time in Settings."];
+      f.push(field("city","City","",textInput("city","e.g. Jammu")));
+      if(data.country==="IN"){
+        var st=el("select",{id:"f-state"}); st.appendChild(el("option",{value:"",text:"Select state"})); STATES.forEach(function(x){var o=el("option",{value:x,text:x});if(x===data.state)o.selected=true;st.appendChild(o)}); st.addEventListener("change",function(){data.state=st.value});
+        f.push(field("state","State","",st));
+        var pin=textInput("pin","6 digits","text"); pin.setAttribute("inputmode","numeric"); pin.setAttribute("maxlength","6"); pin.addEventListener("input",function(){pin.value=pin.value.replace(/\D/g,"");data.pin=pin.value});
+        f.push(el("div",{class:"glob-row"},[field("pin","PIN code","",pin),field("country1","Country","",countrySelect())]));
+      } else { f.push(field("country1","Country","",countrySelect())); }}
+    if(step===3){h=["Review and finish","Check your details. You can change them later in Settings."];
+      var c=country(); var rows=[["Gym name",data.gymName.trim(),0],["Contact number",c.d+" "+data.phone.replace(/\D/g,""),1],["Location",[data.city.trim(),data.state,data.pin,c.n].filter(Boolean).join(", "),2]];
+      f.push(el("div",{class:"glob-review"},rows.map(function(r){var b=el("button",{class:"glob-edit",type:"button",text:"Edit"});b.addEventListener("click",function(){step=r[2];render()});return el("div",{class:"item"},[el("div",{},[el("small",{text:r[0]}),el("strong",{text:r[1]})]),b])})));}
+    return {h:h,f:f};
+  }
+
+  function next(){ if(step<3){ if(!validate(step)){render();var e=root.querySelector(".err input,.err select"); if(e)e.focus(); return;} step++; render(); } else finish(); }
+  function back(){ if(step>0){step--;errors={};render()} }
+  function finish(){
+    var c=country(), out={gymName:data.gymName.trim(),country:c.n,dialCode:c.d,phone:data.phone.replace(/\D/g,""),city:data.city.trim(),state:data.state,pin:data.pin};
+    api.onComplete(out);
+    root.textContent=""; root.style.display="block";
+    root.appendChild(el("div",{class:"glob-done"},[el("h1",{text:"You're all set"}),el("p",{class:"glob-sub",text:out.gymName+" is ready. Opening your dashboard…"})]));
+  }
+
+  function render(){
+    root.textContent=""; var b=body();
+    var side=el("aside",{class:"glob-side"},[el("div",{class:"glob-brand"},[el("div",{class:"glob-logo",text:"GL"}),el("span",{text:"GymLedger"})]),
+      el("ol",{class:"glob-steps"},STEPS.map(function(s,i){var cls=i===step?"active":(i<step?"done":"");return el("li",{class:cls},[el("div",{class:"glob-dot",text:i<step?"✓":String(i+1)}),el("div",{},[el("b",{text:s[0]}),el("span",{text:s[1]})])])})),
+      el("div",{class:"glob-foot",text:"Your gym data stays private to your workspace."})]);
+    var backBtn=el("button",{class:"glob-btn",type:"button",text:"Back"}); backBtn.addEventListener("click",back); if(step===0)backBtn.disabled=true;
+    var nextBtn=el("button",{class:"glob-btn primary",type:"button",text:step===3?"Finish setup":"Continue"}); nextBtn.addEventListener("click",next);
+    var main=el("section",{class:"glob-main"},[el("h1",{text:b.h[0]}),el("p",{class:"glob-sub",text:b.h[1]})].concat(b.f).concat([el("div",{class:"glob-actions"},[backBtn,nextBtn])]));
+    root.appendChild(side); root.appendChild(main);
+    var first=main.querySelector("input,select"); if(first&&step<3&&!errors.__skip) first.focus({preventScroll:true});
+  }
+  document.getElementById("glob-signout").addEventListener("click",function(){ if(window.GymLedgerOnboarding.onSignOut) window.GymLedgerOnboarding.onSignOut(); });
+  render();
+})();
+</script>
+</body>
+</html>

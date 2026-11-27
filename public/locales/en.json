@@ -1,0 +1,117 @@
+{
+  "_meta": {
+    "locale": "en",
+    "name": "English",
+    "version": "1.1.0",
+    "managed_by": "Crowdin / Lokalise"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "members": "Members",
+    "checkin": "Quick Check-in",
+    "attendance": "Attendance",
+    "ledger": "Ledger & Fees",
+    "payments": "Payments",
+    "shop": "Gym Shop",
+    "plans": "Plans",
+    "trainers": "Trainers",
+    "settings": "Settings",
+    "logout": "Log Out",
+    "pricing": "Pricing",
+    "help": "Guide",
+    "security": "Security"
+  },
+  "quick_search": {
+    "placeholder": "Search by Member ID, name, phone, or last 4 digits... (press /)",
+    "no_results": "No member found",
+    "add_new_member": "＋ Add new member",
+    "shortcut_hint": "Press / to search",
+    "recent_results": "Recent Results",
+    "type_to_search": "Type to search members..."
+  },
+  "pricing": {
+    "monthly": "Monthly Plan",
+    "yearly": "Annual Plan",
+    "best_value": "Best Value (Save 33%)",
+    "currency_switch": "Prices shown for {countryName}. Switch region",
+    "subscribe": "Get Started",
+    "all_features": "Includes all features, automatic WhatsApp reminders, and unlimited members."
+  },
+  "members": {
+    "title": "Gym Members",
+    "add_member": "Add New Member",
+    "search_placeholder": "Search by member ID, name, or phone...",
+    "id_label": "Member #{number}",
+    "status": {
+      "active": "Active",
+      "expiring_soon": "Expiring soon",
+      "overdue": "Payment Overdue",
+      "expired": "Expired",
+      "paused": "Paused",
+      "trial": "Trial"
+    },
+    "fee_due_days": "{count, plural, one {# day overdue} other {# days overdue}}",
+    "expires_on": "Expires: {date}",
+    "valid_till": "Valid till {date}",
+    "profile": "Profile",
+    "renew": "Renew",
+    "plan": "Plan",
+    "joined_on": "Joined on",
+    "tap_hint": "Tap on Name or Member ID to view complete details."
+  },
+  "attendance": {
+    "title": "Attendance & Check-in",
+    "mark_present": "Mark Attendance",
+    "checkin_btn": "Check In ↵",
+    "checkout_btn": "Check Out ↗",
+    "currently_in_gym": "Currently in Gym",
+    "today_checkins": "Today's Total Check-Ins",
+    "already_checked_in": "Already checked in today at {time}",
+    "scan_qr": "Scan Member QR",
+    "input_placeholder": "Enter Member ID, 4-digit number or phone..."
+  },
+  "payments": {
+    "title": "Fees & Payment Ledger",
+    "record_payment": "Record Payment",
+    "amount": "Amount",
+    "paid_on": "Paid on",
+    "method": "Method",
+    "receipt": "Receipt",
+    "download_receipt": "Download PDF",
+    "share_whatsapp": "Share on WhatsApp",
+    "collected_this_month": "Collected this month",
+    "total_collected": "Total Collected",
+    "methods": {
+      "cash": "Cash",
+      "upi": "UPI",
+      "card": "Card",
+      "bank_transfer": "Bank Transfer",
+      "other": "Other"
+    }
+  },
+  "receipts": {
+    "title": "PAYMENT RECEIPT",
+    "verified_title": "GYMLEDGER · VERIFIED PAYMENT RECEIPT",
+    "receipt_number": "Receipt",
+    "member": "Member",
+    "paid_on": "Paid on",
+    "method": "Method",
+    "amount": "Amount",
+    "download_pdf": "Download receipt PDF ↓",
+    "share_whatsapp": "Share on WhatsApp ↗",
+    "private_notice": "This link provides access to this payment receipt only. Do not forward it publicly.",
+    "language_choice": "Receipt Language",
+    "english": "English",
+    "hindi": "हिन्दी",
+    "both": "English & हिन्दी (Bilingual)"
+  },
+  "legal_notice": {
+    "governing_statement": "GymLedger legal documentation and terms are maintained in English."
+  },
+  "errors": {
+    "unauthorized": "Please log in to continue.",
+    "forbidden": "You do not have permission to perform this action.",
+    "network_error": "Network error. Please try again.",
+    "rate_limit_exceeded": "Too many requests. Please slow down."
+  }
+}

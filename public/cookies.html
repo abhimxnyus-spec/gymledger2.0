@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookie Policy & Session Info — GymLedger</title>
+  <meta name="robots" content="noindex, follow">
+<meta name="description" content="Technical documentation of cookies, security controls and zero-tracking storage technologies used in GymLedger.">
+<link rel="canonical" href="https://gymledger.online/cookies">
+<link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/pricing-modal.css">
+  <script src="/pricing-modal.js" defer></script>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta property="og:image" content="https://gymledger.online/og-image.png">
+  <meta name="twitter:image" content="https://gymledger.online/og-image.png">
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7683641548248831" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/" aria-label="GymLedger logo"><picture class="brand-picture"><source media="(max-width: 480px)" srcset="/logo-mark.webp" type="image/webp"><source media="(max-width: 480px)" srcset="/logo-mark.png" type="image/png"><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" alt="GymLedger logo" class="brand-logo" width="160" height="40"></picture></a>
+<nav><a href="/">Home</a><a href="#pricing" data-open-pricing-modal>Pricing</a><a href="/blog">Blog</a><a href="/about">About</a><a href="/contact">Contact</a></nav>
+</div></header>
+<main>
+<h1>Cookie &amp; Session Information</h1>
+<p class="meta">Last updated: 17 October 2026</p>
+
+<h2>1. Strictly Necessary Cookies Only</h2>
+<p>GymLedger adheres to a zero-tracking cookie policy. We only use essential first-party cookies strictly required to maintain secure receptionist and owner login sessions across your gym workspace.</p>
+
+<h2>2. Cookie Audit Table</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Cookie Name</th>
+        <th>Type</th>
+        <th>Domain</th>
+        <th>Lifespan</th>
+        <th>Purpose</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>fl_session</code></td>
+        <td>Essential / Session</td>
+        <td>First-party</td>
+        <td>30 days or until logout</td>
+        <td>Stores an opaque, cryptographically random authentication token. Hashed with SHA-256 on the server to authenticate API requests for your gym workspace.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>3. Security Controls Implemented</h2>
+<p>All session cookies issued by GymLedger employ industry-standard defensive flags:</p>
+<ul>
+  <li><strong>HttpOnly:</strong> Inaccessible to browser JavaScript (protects against Cross-Site Scripting / XSS).</li>
+  <li><strong>SameSite=Lax:</strong> Restricts cookie transmission across third-party origins (protects against CSRF).</li>
+  <li><strong>Secure:</strong> Transmitted exclusively over encrypted HTTPS connections in production.</li>
+</ul>
+
+<h2>4. Absence of Tracking Technologies</h2>
+<p>Within the GymLedger web application and private workspace, we do <strong>not</strong> employ:</p>
+<ul>
+  <li>Third-party analytics trackers (such as Google Analytics).</li>
+  <li>Social media advertising pixels (such as Meta Pixel or TikTok tracking).</li>
+  <li>Cross-site tracking cookies, behavioral profiling scripts, or device fingerprinting libraries.</li>
+</ul>
+
+<h2>5. Inquiries &amp; Support</h2>
+<p>For questions regarding our session handling architecture or cookie security, contact developer support via our <a href="/contact">contact page</a>.</p>
+</main>
+<footer class="site">
+<a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="/data-deletion">Data Deletion</a><a href="/blog">Blog</a>
+<p style="margin:8px 0 4px;font-size:13px;color:var(--muted)">Owned and operated by Abhimanyu Sharma</p>
+<p style="margin:0;font-size:13px;color:var(--muted)">&copy; 2026 GymLedger. All rights reserved.</p>
+</footer>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"2c19044ef4c141088fb877421ab44cfc","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

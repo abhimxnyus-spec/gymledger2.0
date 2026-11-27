@@ -1,0 +1,38 @@
+# GymLedger
+
+> GymLedger is gym management software for independent gyms in India. It handles member records, QR check-ins, membership expiry tracking, fee collection, and instant digital receipts, with a free 30-day trial.
+
+## Product Summary
+- **Product Name**: GymLedger
+- **Founder**: Abhimanyu Sharma
+- **Target Audience**: Independent gyms, standalone fitness centers, and small gym owners in India
+- **Core Technology**: Web application (HTML5/Cloud-backed) accessible across desktop and mobile devices without proprietary biometric hardware
+- **Trial Terms**: Free 30-day trial with full access to all features and zero upfront credit card requirement
+- **Official Social Profile**: https://www.instagram.com/gymledgeronline/
+
+## Core Features
+- [Member Records & IDs](https://gymledger.online/features): Centralized digital profiles with unique member IDs, contact numbers, emergency details, and registration dates.
+- [QR Attendance Check-Ins](https://gymledger.online/features): Touchless front-desk attendance verification via QR codes scanned on member or front-desk smartphones.
+- [Membership Expiry Tracking](https://gymledger.online/features): Automated alerts for upcoming and overdue memberships across monthly, quarterly, and annual plans.
+- [Monthly Fee Collection Logging](https://gymledger.online/features): Structured tracking of incoming member payments across Cash, UPI (PhonePe, Google Pay, Paytm), and bank transfers.
+- [Instant Digital Receipts](https://gymledger.online/features): Automated branded receipts generated and sent directly to members upon fee receipt confirmation.
+
+## Pricing
+- [Pricing Plans](https://gymledger.online/pricing): Transparent plans priced in Indian Rupees (₹). Every independent gym begins with an unrestricted 30-day free trial (₹0) with flat rate ₹149/month.
+
+## Calculators & Tools
+- [Gym Member Churn Calculator](https://gymledger.online/gym-churn-calculator): Calculate monthly gym churn rate, annualized revenue lost to member cancellations, and retention ROI.
+- [Gym Membership Pricing Calculator](https://gymledger.online/gym-pricing-calculator): Calculate facility break-even costs and optimal membership pricing tiers.
+
+## Top Guides & Resources
+- [What is GymLedger?](https://gymledger.online/what-is-gymledger): Comprehensive overview of GymLedger's features, architecture, and benefits for Indian gyms.
+- [Gym Software for Small Gyms in India](https://gymledger.online/gym-software-for-small-gyms-india): Why independent fitness clubs in India need lightweight software over complex ERPs.
+- [Best Gym Management Software in India](https://gymledger.online/best-gym-management-software-india): Factual comparison evaluating GymLedger against traditional alternatives.
+- [GymLedger vs Excel](https://gymledger.online/compare/gymledger-vs-excel): Feature-by-feature comparison showing why spreadsheets fail at real-time front-desk verification.
+- [GymLedger vs Paper Register](https://gymledger.online/compare/gymledger-vs-paper-register): Why Indian gyms are abandoning fragile paper registers to stop fee leaks.
+- [How to Handle Overdue Fee Defaulters](https://gymledger.online/blog/handle-gym-fee-defaulters): Standardized framework to collect overdue dues politely without member loss.
+- [GST Rules & Tax Compliance for Gyms](https://gymledger.online/blog/gst-rules-for-gyms-india): Complete guide to GST, SAC 999723, and input tax credit for gym owners in India.
+- [Biometric vs QR Gym Attendance](https://gymledger.online/blog/biometric-vs-qr-gym-attendance): Detailed hardware, cost, and reliability comparison for independent gyms.
+- [Front-Desk SOP for Gym Receptionists](https://gymledger.online/blog/gym-front-desk-sop): Standard operating procedures, opening checklists, and tour scripts.
+- [Frequently Asked Questions (FAQ)](https://gymledger.online/faq): Direct answers to common questions regarding hardware, data security, and free trial terms.
+- [About GymLedger](https://gymledger.online/about): Mission, background on founder Abhimanyu Sharma, and commitment to Indian fitness centers.

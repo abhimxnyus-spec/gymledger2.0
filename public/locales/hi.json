@@ -1,0 +1,117 @@
+{
+  "_meta": {
+    "locale": "hi",
+    "name": "हिंदी (Hindi)",
+    "version": "1.1.0",
+    "managed_by": "Crowdin / Lokalise"
+  },
+  "nav": {
+    "dashboard": "डैशबोर्ड",
+    "members": "सदस्य",
+    "checkin": "चेक-इन",
+    "attendance": "हाज़िरी",
+    "ledger": "बहीखाता और शुल्क",
+    "payments": "भुगतान",
+    "shop": "जिम शॉप",
+    "plans": "योजनाएं / प्लान",
+    "trainers": "ट्रेनर्स",
+    "settings": "सेटिंग्स",
+    "logout": "लॉग आउट",
+    "pricing": "मूल्य निर्धारण",
+    "help": "मार्गदर्शिका",
+    "security": "सुरक्षा"
+  },
+  "quick_search": {
+    "placeholder": "खोजें: Member ID, नाम, फोन या अंतिम 4 अंक... (/ दबाएं)",
+    "no_results": "कोई सदस्य नहीं मिला",
+    "add_new_member": "＋ नया सदस्य जोड़ें",
+    "shortcut_hint": "त्वरित खोज के लिए / दबाएं",
+    "recent_results": "हाल के परिणाम",
+    "type_to_search": "खोजने के लिए टाइप करना शुरू करें..."
+  },
+  "pricing": {
+    "monthly": "मासिक प्लान",
+    "yearly": "वार्षिक प्लान",
+    "best_value": "सर्वश्रेष्ठ मूल्य (33% बचत)",
+    "currency_switch": "{countryName} के लिए मूल्य दिखाए गए हैं। क्षेत्र बदलें",
+    "subscribe": "शुरू करें",
+    "all_features": "सभी सुविधाएं, स्वचालित व्हाट्सएप रिमाइंडर और असीमित सदस्य शामिल हैं।"
+  },
+  "members": {
+    "title": "जिम सदस्य",
+    "add_member": "＋ नया सदस्य जोड़ें",
+    "search_placeholder": "Member ID, नाम या फोन से खोजें...",
+    "id_label": "सदस्य #{number}",
+    "status": {
+      "active": "सक्रिय",
+      "expiring_soon": "जल्द समाप्त",
+      "overdue": "शुल्क बकाया",
+      "expired": "समाप्त",
+      "paused": "रोक दिया गया",
+      "trial": "परीक्षण (ट्रायल)"
+    },
+    "fee_due_days": "{count} दिन बकाया",
+    "expires_on": "समाप्ति तिथि: {date}",
+    "valid_till": "वैध: {date} तक",
+    "profile": "प्रोफ़ाइल",
+    "renew": "नवीनीकरण करें",
+    "plan": "प्लान",
+    "joined_on": "शामिल होने की तिथि",
+    "tap_hint": "नाम या Member ID पर टैप करके पूरी डिटेल्स देखें।"
+  },
+  "attendance": {
+    "title": "उपस्थिति और चेक-इन",
+    "mark_present": "उपस्थिति दर्ज करें",
+    "checkin_btn": "चेक-इन ↵",
+    "checkout_btn": "चेक-आउट ↗",
+    "currently_in_gym": "वर्तमान में जिम में",
+    "today_checkins": "आज के कुल चेक-इन",
+    "already_checked_in": "आज पहले ही {time} पर चेक-इन किया जा चुका है",
+    "scan_qr": "सदस्य QR स्कैन करें",
+    "input_placeholder": "Member ID, 4-अंक या फोन नंबर दर्ज करें..."
+  },
+  "payments": {
+    "title": "शुल्क एवं भुगतान लेज़र",
+    "record_payment": "भुगतान दर्ज करें",
+    "amount": "राशि",
+    "paid_on": "भुगतान तिथि",
+    "method": "माध्यम",
+    "receipt": "रसीद",
+    "download_receipt": "रसीद PDF डाउनलोड करें",
+    "share_whatsapp": "WhatsApp पर शेयर करें",
+    "collected_this_month": "इस महीने का संग्रह",
+    "total_collected": "कुल संग्रह",
+    "methods": {
+      "cash": "नकद (Cash)",
+      "upi": "UPI",
+      "card": "कार्ड (Card)",
+      "bank_transfer": "बैंक ट्रांसफर",
+      "other": "अन्य"
+    }
+  },
+  "receipts": {
+    "title": "भुगतान रसीद",
+    "verified_title": "GYMLEDGER · सत्यापित भुगतान रसीद",
+    "receipt_number": "रसीद संख्या",
+    "member": "सदस्य",
+    "paid_on": "भुगतान तिथि",
+    "method": "भुगतान माध्यम",
+    "amount": "राशि",
+    "download_pdf": "रसीद PDF डाउनलोड करें ↓",
+    "share_whatsapp": "WhatsApp पर शेयर करें ↗",
+    "private_notice": "यह लिंक केवल इस भुगतान रसीद तक पहुंच प्रदान करता है। इसे सार्वजनिक रूप से अग्रेषित न करें।",
+    "language_choice": "रसीद भाषा",
+    "english": "English",
+    "hindi": "हिन्दी",
+    "both": "English & हिन्दी (द्विभाषी)"
+  },
+  "legal_notice": {
+    "governing_statement": "GymLedger की कानूनी शर्तें और नीतियां आधिकारिक रूप से अंग्रेजी में संचालित होती हैं।"
+  },
+  "errors": {
+    "unauthorized": "जारी रखने के लिए कृपया लॉग इन करें।",
+    "forbidden": "आपके पास इस क्रिया को करने की अनुमति नहीं है।",
+    "network_error": "नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।",
+    "rate_limit_exceeded": "बहुत सारे अनुरोध। कृपया कुछ समय बाद प्रयास करें।"
+  }
+}

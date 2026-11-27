@@ -1,0 +1,5 @@
+QRCode JavaScript library
+Copyright (c) 2009 Kazuhiko Arase
+Licensed under the MIT license.
+https://opensource.org/licenses/MIT
+Bundled locally for client-side QR generation. QR data is not sent to a third-party QR service.

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>
+  (function(){
+    var EVERY_VISIT = false;          // false = show only once per browser session
+    try{
+      var p = window.location.pathname;
+      var isHome = p === '/' || p === '/index.html' || p === '';
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var seen = !EVERY_VISIT && sessionStorage.getItem('gl_splash_seen');
+      if(!isHome || reduce || seen) return;
+      document.documentElement.classList.add('gl-splash-on');
+      setTimeout(function(){document.documentElement.classList.remove('gl-splash-on')}, 7000); // failsafe
+    }catch(e){}
+  })();
+  </script>
+  <link rel="stylesheet" href="/gl-logo.css">
+  <link rel="preload" as="image" href="/assets/gl-logo/c.webp">
+  <link rel="preload" as="image" href="/assets/gl-logo/w.webp">
+  <script>
+  (function(){
+    try {
+      localStorage.removeItem('gl_theme');
+      document.documentElement.removeAttribute('data-theme');
+      var sl = localStorage.getItem('gl_lang') || (navigator.language && navigator.language.startsWith('hi') ? 'hi' : 'en');
+      document.documentElement.setAttribute('lang', sl);
+    } catch(e){}
+  })();
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b0a">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="GymLedger is gym management software for India: member IDs, QR check-ins, expiry tracking and instant fee receipts.">
+  <link rel="canonical" href="https://gymledger.online/">
+  <meta property="og:title" content="GymLedger — Private Gym Operations &amp; Attendance">
+  <meta property="og:description" content="Simple gym management app for Indian gyms: track memberships, monthly fees, attendance check-ins and receipts in one private workspace. Start a free 30-day trial.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gymledger.online/">
+  <meta property="og:image" content="https://gymledger.online/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GymLedger — Private Gym Operations &amp; Attendance">
+  <meta name="twitter:description" content="Simple gym management app for Indian gyms: track memberships, monthly fees, attendance check-ins and receipts in one private workspace. Start a free 30-day trial.">
+  <meta name="twitter:image" content="https://gymledger.online/og-image.png">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/logo-emblem-192.png">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo-emblem.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GymLedger">
+  <title>GymLedger | Gym Management Software India</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "GymLedger",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web, Android, iOS",
+        "url": "https://gymledger.online/",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR",
+          "description": "Free 30-day trial"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is GymLedger?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GymLedger is a simple gym management web app designed for gyms to track memberships, monthly fee payments, rapid receptionist attendance check-ins, and digital receipts in one private workspace."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it suitable for small gyms?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, GymLedger is built specifically for small independent gyms, fitness studios, and clubs looking for an easy, lightweight way to manage daily gym operations without complex enterprise software."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work on my phone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, GymLedger works on mobile browsers across iOS and Android, and can be installed directly as a progressive web app (PWA) on your home screen for quick mobile access."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my gym's data private?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, your gym's data is private. Each gym operates within an isolated tenant workspace with encrypted sessions, role-based access, and automated data backups."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does member check-in work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Receptionists type a 4-digit Member ID or phone, or scan a barcode. Check-in and check-out times are recorded from the server."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I track fees, dues, and renewals?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. You can see paid, pending, and overdue amounts for every member, renew plans in one click, and view monthly collections."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my gym's data private and secure?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each gym has a private workspace. Records are scoped to your account on the server, and you can request data export or deletion at any time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I manage multiple plans, trainers, and trial customers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Create unlimited plans, assign trainers, and convert trial customers into members."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I pause or freeze a membership?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Pause a member on hold and resume it later without losing history."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work on mobile?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. GymLedger runs in any modern browser on phone, tablet, or desktop."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much does it cost, and is there a free trial?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GymLedger starts with a free 30-day trial with zero credit card required, followed by an honest flat rate of ₹99/month or ₹999/year. Every plan includes unlimited members, check-ins, and receipts without per-member surcharges."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I get help or switch from another system?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Contact our team through our Contact page. We provide free data import assistance for your existing member rosters, attendance logs, and fee records via CSV."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@1,800&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@700&family=Rajdhani:wght@700&family=Saira+Condensed:wght@800&family=Teko:wght@700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=2.5.9">
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+  <script src="/qrcode.js" defer></script>
+  <script src="/jsqr.js" defer></script>
+  <script src="/pricing-plans.js?v=2.5.9" defer></script>
+  <script src="/app.js?v=2.5.9" defer></script>
+  <script>
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    (function() {
+      let hasMounted = false;
+      window.__markGymLedgerMounted = function() {
+        hasMounted = true;
+      };
+
+      function showAppFailure(errMessage, errDetail) {
+        if (hasMounted) return;
+        const app = document.getElementById("app");
+        if (!app) return;
+        app.innerHTML = `
+          <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#080b0a;color:#eef2ee;font-family:system-ui,-apple-system,sans-serif;padding:max(24px,env(safe-area-inset-top,24px)) max(20px,env(safe-area-inset-right,20px)) max(24px,env(safe-area-inset-bottom,24px)) max(20px,env(safe-area-inset-left,20px));box-sizing:border-box;text-align:center">
+            <div style="max-width:440px;width:100%;background:#101613;border:1px solid #26302a;border-radius:18px;padding:32px 24px;box-shadow:0 18px 45px rgba(0,0,0,0.6)">
+              <div style="display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(251,113,133,0.15);color:#fb7185;font-size:12px;font-weight:700;letter-spacing:0.05em;margin-bottom:14px">SYSTEM ALERT</div>
+              <h2 style="color:#eef2ee;margin:0 0 10px;font-size:22px;letter-spacing:-0.02em">Unable to Load GymLedger</h2>
+              <p style="color:#a9b4ad;margin:0 0 16px;font-size:14px;line-height:1.6">${errMessage || 'A network error or unexpected script issue prevented the workspace from initializing.'}</p>
+              ${errDetail ? `<pre style="background:#0a0f0c;border:1px solid #1f2924;border-radius:8px;padding:10px;color:#fb7185;font-size:11px;overflow-x:auto;text-align:left;margin:0 0 20px;font-family:monospace;white-space:pre-wrap;word-break:break-word">${errDetail}</pre>` : ''}
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+                <button type="button" onclick="window.location.reload()" style="background:#8dfa04;color:#080b0a;font-weight:700;border:0;border-radius:12px;padding:12px 24px;font-size:13px;cursor:pointer">Reload Workspace ⟳</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      window.addEventListener('error', function(event) {
+        if (!hasMounted) {
+          const detail = event.error ? (event.error.stack || event.error.message) : event.message;
+          showAppFailure("A script error occurred while loading the application bundle.", detail);
+        }
+      });
+
+      window.addEventListener('unhandledrejection', function(event) {
+        if (!hasMounted) {
+          const reason = event.reason ? (event.reason.stack || event.reason.message || String(event.reason)) : "Promise rejection occurred during boot.";
+          showAppFailure("A network or initialization promise failed while loading the application.", reason);
+        }
+      });
+
+      setTimeout(function() {
+        if (!hasMounted) {
+          showAppFailure("GymLedger took too long to load. Please verify your internet connection or reload the workspace.");
+        }
+      }, 10000);
+    })();
+  </script>
+  <!-- Shown Pixel -->
+  <script defer src="https://shown.io/metrics/lv3RWGA78J" type="text/javascript"></script>
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7683641548248831" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>
+    <div style="max-width:820px;margin:24px auto;padding:28px 24px;font-family:system-ui,-apple-system,sans-serif;color:#e8efe9;background:#101614;border:1px solid #1e2a25;border-radius:12px;line-height:1.7">
+      <header>
+        <h1 style="font-size:26px;margin-top:0;color:#3ddc84">GymLedger — Simple Gym Management Software for Indian Gyms</h1>
+        <nav style="margin-bottom:20px;display:flex;flex-wrap:wrap;gap:12px;font-size:14px">
+          <a href="/" style="color:#3ddc84">Home</a> |
+          <a href="/features" style="color:#3ddc84">Features</a> |
+          <a href="/pricing" style="color:#3ddc84">Pricing</a> |
+          <a href="/gym-churn-calculator" style="color:#3ddc84">Churn Calculator</a> |
+          <a href="/gym-pricing-calculator" style="color:#3ddc84">Pricing Calculator</a> |
+          <a href="/blog" style="color:#3ddc84">Knowledge Hub</a> |
+          <a href="/faq" style="color:#3ddc84">FAQ</a> |
+          <a href="/about" style="color:#3ddc84">About</a> |
+          <a href="/contact" style="color:#3ddc84">Contact</a> |
+          <a href="/privacy" style="color:#3ddc84">Privacy Policy</a> |
+          <a href="/terms" style="color:#3ddc84">Terms</a>
+        </nav>
+        <div style="margin: 16px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+          <a href="https://www.producthunt.com/products/gymledger?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-gymledger" target="_blank" rel="noopener noreferrer"><img alt="GymLedger - Gym Management Software India | Product Hunt" loading="lazy" decoding="async" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1325339&theme=light&t=1795268393717"></a>
+          <a href="https://launchnest.io/p/gymledger" target="_blank"><img src="https://launchnest.io/badge/gymledger.svg?variant=featured" loading="lazy" decoding="async" alt="GymLedger on LaunchNest" width="220" height="56" style="display:block;max-width:100%;height:auto;border-radius:12px" onerror="this.onerror=null;this.src='/launchnest-badge.svg';" /></a>
+        </div>
+      </header>
+      <main>
+        <p>GymLedger helps small independent gyms across India track active memberships, record monthly fee collections, eliminate front-desk bottlenecks with rapid QR attendance check-ins, and issue instant paperless digital receipts in one private workspace.</p>
+        
+        <h2 style="font-size:20px;margin-top:24px;color:#e8efe9">Free Operational Tools for Gym Owners</h2>
+        <ul>
+          <li><a href="/gym-churn-calculator" style="color:#3ddc84"><strong>Gym Member Churn &amp; Revenue Loss Calculator</strong></a> — Calculate monthly churn percentage and lost annual revenue.</li>
+          <li><a href="/gym-pricing-calculator" style="color:#3ddc84"><strong>Gym Membership Fee &amp; Break-Even Calculator</strong></a> — Calculate facility break-even member count and plan pricing tiers.</li>
+        </ul>
+
+        <h2 style="font-size:20px;margin-top:24px;color:#e8efe9">Operational &amp; Tax Guides for Gym Owners</h2>
+        <ul>
+          <li><a href="/blog/handle-gym-fee-defaulters" style="color:#3ddc84">How to handle gym fee defaulters without losing members</a></li>
+          <li><a href="/blog/gst-rules-for-gyms-india" style="color:#3ddc84">GST rules, 18% tax rates, SAC 999723, and ITC on gym equipment</a></li>
+          <li><a href="/blog/annual-vs-monthly-gym-memberships" style="color:#3ddc84">Annual vs quarterly vs monthly gym pricing psychology</a></li>
+          <li><a href="/blog/gym-budget-cashflow-forecast" style="color:#3ddc84">How to build a monthly cash flow budget for a small gym</a></li>
+          <li><a href="/blog/biometric-vs-qr-gym-attendance" style="color:#3ddc84">Biometric fingerprint vs QR-code gym attendance comparison</a></li>
+          <li><a href="/blog/gym-front-desk-sop" style="color:#3ddc84">Front-desk SOP and opening checklists for gym receptionists</a></li>
+          <li><a href="/blog/gym-member-onboarding-first-30-days" style="color:#3ddc84">Gym member onboarding checklist: keeping new joiners past day 30</a></li>
+          <li><a href="/blog/personal-trainer-commission-models" style="color:#3ddc84">Personal trainer commission models: base salary vs split vs hybrid</a></li>
+          <li><a href="/blog/whatsapp-scripts-gym-renewals" style="color:#3ddc84">10 high-converting WhatsApp message templates for fee renewals</a></li>
+          <li><a href="/blog/gym-community-building-ideas" style="color:#3ddc84">8 low-cost ways to build a strong community in a neighborhood gym</a></li>
+          <li><a href="/blog/gym-equipment-maintenance-checklist" style="color:#3ddc84">Gym equipment maintenance checklist: daily, weekly, and monthly schedules</a></li>
+          <li><a href="/blog/gym-membership-agreement-waiver-guide" style="color:#3ddc84">Gym membership agreement and liability waiver guide</a></li>
+          <li><a href="/blog/reduce-gym-member-churn" style="color:#3ddc84">How to reduce gym member churn: 7 practical steps</a></li>
+          <li><a href="/blog/collect-gym-fees-on-time" style="color:#3ddc84">How to collect monthly gym fees on time</a></li>
+          <li><a href="/blog/gym-attendance-tracking-guide" style="color:#3ddc84">Gym attendance tracking: what to measure and why it matters</a></li>
+        </ul>
+      </main>
+      <footer style="margin-top:24px;padding-top:16px;border-top:1px solid #1e2a25;font-size:13px;color:#9fb0a5">
+        <p style="margin:4px 0">Owned and operated by Abhimanyu Sharma</p>
+        <p style="margin:0">&copy; 2026 GymLedger. Support: <a href="/contact" style="color:#3ddc84">Contact Support</a></p>
+      </footer>
+    </div>
+  </noscript>
+  <script src="/gl-splash.js" defer></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"2c19044ef4c141088fb877421ab44cfc","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

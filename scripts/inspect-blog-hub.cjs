@@ -1,0 +1,10 @@
+const fs = require('fs');
+const content = fs.readFileSync('public/blog.html', 'utf8');
+console.log('--- Head of blog.html ---');
+console.log(content.slice(0, 1000));
+console.log('--- Nav of blog.html ---');
+const navMatch = content.match(/<nav[^>]*>([\s\S]*?)<\/nav>/i);
+if (navMatch) console.log(navMatch[1]);
+console.log('--- Footer of blog.html ---');
+const footerMatch = content.match(/<footer[^>]*>([\s\S]*?)<\/footer>/i);
+if (footerMatch) console.log(footerMatch[1].slice(0, 1000));

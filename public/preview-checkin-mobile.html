@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>GymLedger — Mobile Check-In Layout Verification</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    body {
+      padding: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .test-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 20px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+  <div class="test-section-title">1. Search Bar with Clear Button</div>
+  <div class="quick-checkin-search-wrap">
+    <span class="quick-checkin-search-icon">⌕</span>
+    <input id="quick-checkin-input" class="quick-checkin-input" value="DEM-7378" placeholder="Type Member ID, 4-digit number, or phone…">
+    <button type="button" class="quick-checkin-clear" id="quick-checkin-clear" style="display:grid" title="Clear search">✕</button>
+  </div>
+
+  <div class="test-section-title">2. Check-in Success Banner</div>
+  <div id="quick-checkin-feedback">
+    <div class="checkin-success-banner">
+      <div class="checkin-success-main">
+        <div class="checkin-success-heading">
+          <span class="checkin-success-check">✓ Check-in recorded</span>
+          <span class="checkin-success-date">at <strong>2026-10-14 00:45:12</strong>:</span>
+        </div>
+        <div class="checkin-success-member">
+          <strong class="checkin-success-name">Demo Member</strong>
+          <span class="member-id-badge"><span class="mono-code">DEM-7378</span></span>
+        </div>
+      </div>
+      <div class="checkin-success-stats">
+        <span class="checkin-success-stat-label">Today's total:</span>
+        <span class="checkin-success-stat-count"><strong style="color:var(--green)">1</strong> visits</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="test-section-title">3. Membership Cards (Checked-in / Active / Expired / Long Names)</div>
+  <div class="checkin-results">
+
+    <!-- Card 1: Matches User Screenshot Exactly (Demo, DEM-7378, Already Checked In) -->
+    <div class="checkin-card is-checked" id="checkin-card-1">
+      <div class="checkin-member-info">
+        <div class="checkin-avatar">D</div>
+        <div class="checkin-details">
+          <div class="checkin-name">
+            <strong class="checkin-name-text">Demo</strong>
+          </div>
+          <div class="checkin-id-row">
+            <span class="member-id-badge"><span class="mono-code">#0001</span><button type="button" class="copy-btn" title="Copy Member ID">⎘</button></span>
+            <span class="legacy-id-badge" title="Legacy Member Code" style="font-size:11px;opacity:0.75;font-family:monospace;background:var(--surface2,rgba(255,255,255,0.06));padding:2px 6px;border-radius:4px">DEM-7378</span>
+          </div>
+          <div class="checkin-status-row">
+            <span class="badge" style="border-color:#3b82f6;color:#93c5fd;background:#172554">Checked In Today ✓</span>
+          </div>
+          <div class="checkin-meta">
+            <div class="checkin-meta-item">
+              <span class="checkin-meta-label">Plan:</span>
+              <span class="checkin-meta-val">General Membership</span>
+            </div>
+            <div class="checkin-meta-item">
+              <span class="checkin-meta-label">Valid:</span>
+              <span class="checkin-meta-val">2026-11-12</span>
+            </div>
+            <div class="checkin-meta-item">
+              <span class="checkin-meta-label">Phone:</span>
+              <span class="checkin-meta-val">9999999999</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="checkin-actions">
+        <button type="button" class="btn btn-ghost btn-sm checkin-btn-disabled" disabled style="opacity:0.65;cursor:default">Already Checked In</button>
+        <button type="button" class="btn btn-ghost btn-sm checkin-btn-pass" title="Printable pass & QR code">Pass & QR</button>
+      </div>
+    </div>
+
+    <!-- Card 2: Active Member with Confirm Check-in Button -->
+    <div class="checkin-card is-active" id="checkin-card-2">
+      <div class="checkin-member-info">
+        <div class="checkin-avatar">S</div>
+        <div class="checkin-details">
+          <div class="checkin-name">
+            <strong class="checkin-name-text">Sarah Jenkins</strong>
+          </div>
+          <div class="checkin-id-row">
+            <span class="member-id-badge"><span class="mono-code">GYM-891024</span><button type="button" class="copy-btn" title="Copy Member ID">⎘</button></span>
+          </div>
+          <div class="checkin-status-row">
+            <span class="badge">Active · Valid until 2026-12-31</span>
+          </div>
+          <div class="checkin-meta">
+            <div class="checkin-meta-item">
+              <span class="checkin-meta-label">Plan:</span>
+              <span class="checkin-meta-val">Annual Platinum VIP</span>
+            </div>
+            <div class="checkin-meta-item">
+              <span class="checkin-meta-label">Valid:</span>
+              <span class="checkin-meta-val">2026-12-31</span>
+            </div>
+            <div class="checkin-meta-item">
+              <span class="checkin-meta-label">Phone:</span>
+              <span class="checkin-meta-val">+1 (555) 234-5678</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="checkin-actions">
+        <button type="button" class="btn-confirm-checkin">Confirm Check-In ✓</button>
+        <button type="button" class="btn btn-ghost btn-sm checkin-btn-pass">Pass & QR</button>
+      </div>
+    </div>
+
+    <!-- Card 3: Expired Member with Renew Button -->
+    <div class="checkin-card is-expired" id="checkin-card-3">
+      <div class="checkin-member-info">
+        <div class="checkin-avatar">M</div>
+        <div class="checkin-details">
+          <div class="checkin-name">
+            <strong class="checkin-name-text">Marcus Aurelius Alexander</strong>
+          </div>
+          <div class="checkin-id-row">
+            <span class="member-id-badge"><span class="mono-code">GLD-004812</span><button type="button" class="copy-btn" title="Copy Member ID">⎘</button></span>
+          </div>
+          <div class="checkin-status-row">
+            <span class="badge expired">Expired on 2026-10-01</span>
+          </div>
+          <div class="checkin-meta">
+            <div class="checkin-meta-item">
+              <span class="checkin-meta-label">Plan:</span>
+              <span class="checkin-meta-val">Quarterly Strength</span>
+            </div>
+            <div class="checkin-meta-item">
+              <span class="checkin-meta-label">Valid:</span>
+              <span class="checkin-meta-val">2026-10-01</span>
+            </div>
+            <div class="checkin-meta-item">
+              <span class="checkin-meta-label">Phone:</span>
+              <span class="checkin-meta-val">9876543210</span>
+            </div>
+            <div class="checkin-meta-alert">Check-in locked until renewal.</div>
+          </div>
+        </div>
+      </div>
+      <div class="checkin-actions">
+        <button type="button" class="btn btn-danger btn-sm">Renew Membership →</button>
+        <button type="button" class="btn btn-ghost btn-sm checkin-btn-pass">Pass & QR</button>
+      </div>
+    </div>
+
+  </div>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"2c19044ef4c141088fb877421ab44cfc","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+User-agent: *
+Allow: /
+Allow: /features
+Allow: /pricing
+Allow: /what-is-gymledger
+Allow: /best-gym-management-software-india
+Allow: /gym-software-for-small-gyms-india
+Allow: /compare/
+Allow: /gyms
+Allow: /g/
+Allow: /faq
+Allow: /about
+Allow: /contact
+Allow: /privacy
+Allow: /terms
+Allow: /cookies
+Allow: /data-deletion
+Allow: /blog
+Disallow: /admin/
+Disallow: /api/
+Disallow: /c/
+Disallow: /m/
+Disallow: /r/
+Disallow: /p/
+Disallow: /preview-checkin-mobile.html
+
+# Google AdSense Crawler
+User-agent: Mediapartners-Google
+Allow: /
+
+# AI Answer Engines & Search Crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://gymledger.online/sitemap.xml
